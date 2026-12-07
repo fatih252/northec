@@ -6,7 +6,6 @@
     <title>Instellingen</title>
     <style>
         :root {
-            /* DASHBOARD LIGHT COLOR PALETTE */
             --bg-color: #f8fafc;
             --surface-color: #ffffff;
             --surface-hover: #f1f5f9;
@@ -146,21 +145,6 @@
             touch-action: manipulation;
         }
         .form-input:focus, .form-select:focus { border-color: var(--primary-color); }
-
-        .num-box {
-            height: 48px;
-            width: 110px;
-            min-width: 110px;
-            background-color: #ffffff;
-            border: 2px solid var(--border-color);
-            color: var(--text-main);
-            padding: 0 12px;
-            font-size: 16px;
-            font-weight: 800;
-            text-align: center;
-            outline: none;
-        }
-        .num-box:focus { border-color: var(--primary-color); }
 
         .switch {
             position: relative;
@@ -574,7 +558,6 @@
                     <div class="nav-tab" onclick="switchHoursTab('htab-takeaway')">🛍️ Afhaling Uren</div>
                 </div>
 
-                <!-- Sub-tab 1: Levering -->
                 <div id="htab-delivery" class="hours-pane active">
                     <table class="table-view">
                         <thead>
@@ -589,7 +572,6 @@
                     </table>
                 </div>
 
-                <!-- Sub-tab 2: Afhaling -->
                 <div id="htab-takeaway" class="hours-pane" style="display:none;">
                     <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px;">
                         💡 <strong>Opmerking:</strong> Indien afhalingsuren niet specifiek zijn ingevuld, worden automatisch de leveringsuren gehanteerd.
@@ -773,7 +755,7 @@
             </div>
         </div>
 
-        <!-- TAB 8: INTEGRATIES -->
+        <!-- TAB 8: INTEGRATIES (SCRADA API + VAT & PAYMENT MAPPING) -->
         <div id="tab-integrations" class="tab-pane">
             <div class="integration-layout">
                 <div class="card">
@@ -787,44 +769,65 @@
                     <div class="settings-grid">
                         
                         <div class="card">
-                            <div class="card-title">Scrada API Credentials</div>
+                            <div class="card-title">Scrada API & Journal</div>
                             <div class="form-row"><span class="form-label">API Key</span><input id="txtScradaApiKey" class="form-input" type="text" style="flex:1;" /></div>
                             <div class="form-row"><span class="form-label">Password</span><input id="txtScradaPassword" class="form-input" type="password" style="flex:1;" /></div>
                             <div class="form-row"><span class="form-label">Company ID</span><input id="txtScradaCompanyId" class="form-input" type="text" style="flex:1;" /></div>
                             
                             <div class="form-row">
-                                <span class="form-label">Automatisch Verzenden (met omzet)</span>
-                                <label class="switch"><input type="checkbox" id="chkScradaAutoSend"><span class="slider"></span></label>
-                            </div>
-                            <div class="form-row">
-                                <span class="form-label">Automatisch Nulomzet Verzenden (€ 0.00)</span>
-                                <label class="switch"><input type="checkbox" id="chkScradaSendZero"><span class="slider"></span></label>
-                            </div>
-                            <div class="form-row"><span class="form-label">Uur Automatisch Verzenden (0-23)</span><input id="nudScradaAutoHour" class="num-box" type="number" min="0" max="23" value="5" /></div>
-                            
-                            <div style="display:flex; gap:10px; margin-top:14px;">
-                                <button class="btn-touch btn-primary" onclick="saveCredentialsAndLoadJournals()" style="width: 100%;">Opslaan & Haal Journals Op</button>
+                                <span class="form-label">Actieve Journal</span>
+                                <select id="cboScradaJournals" class="form-select" style="flex:1;" onchange="onJournalSelectionChanged()"></select>
                             </div>
 
-                            <div style="margin-top:14px; font-size:13px; font-weight:700; color:var(--text-muted);">
-                                Scrada instellingen worden ook algemeen opgeslagen met "Opslaan & Sluiten".
+                            <div style="display:flex; gap:10px; margin-top:6px;">
+                                <button class="btn-touch btn-primary" onclick="saveCredentialsAndLoadData()" style="width: 100%;">Opslaan & Haal Gegevens Op</button>
                             </div>
+
+                            <div style="border-top: 2px solid var(--border-color); padding-top: 14px; margin-top: 6px;">
+                                <div class="form-row"><span class="form-label">Nieuw Journal Naam</span><input id="txtScradaJournalName" class="form-input" type="text" style="flex:1;" /></div>
+                                <div style="display:flex; gap:10px; margin-top:10px;">
+                                    <button class="btn-touch btn-secondary" onclick="createScradaJournal()" style="width: 100%;">+ Nieuw Journal Aanmaken</button>
+                                </div>
+                            </div>
+                            <div id="lblScradaStatus" style="margin-top:8px; font-weight:700; color:#475569;"></div>
                         </div>
 
                         <div class="card">
-                            <div class="card-title">Scrada Journal Management</div>
+                            <div class="card-title">BTW & Betaalmethoden Koppeling</div>
+
+                            <div style="font-size:13px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">BTW Categorieën</div>
                             <div class="form-row">
-                                <span class="form-label">Actieve Journal</span>
-                                <select id="cboScradaJournals" class="form-select" style="flex:1; max-width: 250px;" onchange="onJournalSelectionChanged()"></select>
+                                <span class="form-label">6% BTW (Afhaal / Levering)</span>
+                                <select id="mapVat6" class="form-select scrada-vat-map" data-vat="6"></select>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">12% BTW (Ter plaatse)</span>
+                                <select id="mapVat12" class="form-select scrada-vat-map" data-vat="12"></select>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">21% BTW (Dranken / Overig)</span>
+                                <select id="mapVat21" class="form-select scrada-vat-map" data-vat="21"></select>
                             </div>
 
-                            <div style="border-top: 2px solid var(--border-color); padding-top: 16px; margin-top: 14px;">
-                                <div class="form-row"><span class="form-label">Nieuw Journal Naam</span><input id="txtScradaJournalName" class="form-input" type="text" style="flex:1;" /></div>
-                                <div style="display:flex; gap:10px; margin-top:10px;">
-                                    <button class="btn-touch btn-primary" onclick="createScradaJournal()">Journal Aanmaken</button>
-                                </div>
+                            <div style="border-top: 2px solid var(--border-color); padding-top: 12px; font-size:13px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Betaalmethoden</div>
+                            <div class="form-row">
+                                <span class="form-label">Contant</span>
+                                <select id="mapPayContant" class="form-select scrada-pay-map" data-pay="contant"></select>
                             </div>
-                            <div id="lblScradaStatus" style="margin-top:12px; font-weight:700; color:#475569;"></div>
+                            <div class="form-row">
+                                <span class="form-label">Bancontact</span>
+                                <select id="mapPayBancontact" class="form-select scrada-pay-map" data-pay="bancontact"></select>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">Payconiq</span>
+                                <select id="mapPayPayconiq" class="form-select scrada-pay-map" data-pay="payconiq"></select>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">Online Betaling</span>
+                                <select id="mapPayOnline" class="form-select scrada-pay-map" data-pay="onlinebetaling"></select>
+                            </div>
+
+                            <button class="btn-touch btn-success" onclick="saveScradaSettings()" style="width: 100%; margin-top: 8px;">Koppeling Opslaan</button>
                         </div>
                         
                     </div>
@@ -832,7 +835,7 @@
             </div>
         </div>
 
-        <!-- TAB 9: CATALOOG (ADMIN UTILITIES) -->
+        <!-- TAB 9: CATALOOG -->
         <div id="tab-catalog" class="tab-pane">
             <div class="settings-grid">
                 <div class="card">
@@ -851,7 +854,7 @@
 
     </div>
 
-    <!-- Action Bar: Annuleren aangepast naar Sluiten -->
+    <!-- Action Bar -->
     <div class="action-bar">
         <button class="btn-touch btn-secondary" onclick="sendAction('close')">Sluiten</button>
         <button class="btn-touch btn-success" style="min-width: 220px;" onclick="saveAllSettings()">Opslaan & Sluiten</button>
@@ -861,6 +864,14 @@
         let currentStations = [];
         let selectedStationIndex = -1;
         let _currentJournalId = '';
+        let _savedScradaMapping = { vatCategories: {}, paymentMethods: {} };
+
+        const PAY_ALIASES = {
+            contant: ['contant', 'cash', 'kas', 'kassa', 'especes', 'espèces'],
+            bancontact: ['bancontact', 'bc', 'mister cash', 'mistercash', 'kaart', 'card', 'debit', 'pin', 'terminal'],
+            payconiq: ['payconiq', 'qr', 'mobile'],
+            onlinebetaling: ['onlinebetaling', 'online', 'payonline', 'web', 'mollie', 'stripe', 'ideal']
+        };
 
         document.addEventListener("DOMContentLoaded", () => {
             sendHostMessage({ action: "settings_ready" });
@@ -888,7 +899,7 @@
             }
 
             if (tabId === 'tab-integrations') {
-                loadScradaJournals();
+                sendHostMessage({ action: 'load_scrada_data' });
             }
         }
 
@@ -1003,7 +1014,6 @@
             renderStationList();
 
             renderHoursTable(data.hoursList);
-
             renderTablesGrid(data.tablesList);
 
             document.getElementById('chkPricesVisibleMenu').checked = !!data.showPriceInOrdering;
@@ -1170,7 +1180,7 @@
             }
         }
 
-        /* --- HOURS TABLE LOGIC MET SUB-TABS & SYNCHROON SLUITINGSDAG --- */
+        /* --- HOURS TABLE LOGIC MET SUB-TABS --- */
         function parseTimeRange(rangeStr) {
             if (!rangeStr || !rangeStr.includes('-')) return { start: '', end: '' };
             const parts = rangeStr.split('-');
@@ -1186,7 +1196,6 @@
             (hoursList || []).forEach(h => {
                 const isClosed = !!h.closeDay;
 
-                // 1. Levering Uren
                 const am = parseTimeRange(h.am_hour);
                 const pm = parseTimeRange(h.pm_hour);
 
@@ -1219,7 +1228,6 @@
                 `;
                 tbodyDel.appendChild(trDel);
 
-                // 2. Afhaling Uren (Fallback: neem levering als afhaling leeg is)
                 const amTakRaw = (h.am_hour_takeaway && h.am_hour_takeaway.trim() !== '') ? h.am_hour_takeaway : (h.am_hour || '');
                 const pmTakRaw = (h.pm_hour_takeaway && h.pm_hour_takeaway.trim() !== '') ? h.pm_hour_takeaway : (h.pm_hour || '');
                 const amTak = parseTimeRange(amTakRaw);
@@ -1256,7 +1264,6 @@
             });
         }
 
-        // Zorgt dat het uitschakelen/dimmen en de switch in BEIDE sub-tabs synchroon verloopt
         function toggleHoursRowDisabled(chk) {
             const hid = chk.dataset.hid;
             const isClosed = chk.checked;
@@ -1297,53 +1304,86 @@
             if (target) target.classList.add('active');
         }
 
+        /* --- SCRADA INTEGRATION LOGIC --- */
         function renderScradaSettings(data) {
             data = data || {};
             const defaultItem = document.querySelector('#integrationList .integration-item[data-target="integration-scrada"]');
             if (defaultItem) selectIntegration('integration-scrada', defaultItem);
             
-            document.getElementById('txtScradaApiKey').value = data.apiKey || data.scrada_api_key || '';
-            document.getElementById('txtScradaPassword').value = data.password || data.scrada_password || '';
-            document.getElementById('txtScradaCompanyId').value = data.companyId || data.scrada_company_id || '';
-            
-            _currentJournalId = data.journalId || data.scrada_journal_id || '';
-            
-            document.getElementById('chkScradaAutoSend').checked = !!(data.scradaAutoSend ?? data.scrada_auto_send);
-            document.getElementById('chkScradaSendZero').checked = !!(data.scradaSendZero ?? data.scrada_send_zero);
-
-            document.getElementById('nudScradaAutoHour').value = Number.isInteger(data.autoSendHour ?? data.auto_send_hour) 
-                ? (data.autoSendHour ?? data.auto_send_hour) 
-                : 5;
+            document.getElementById('txtScradaApiKey').value = data.apiKey || '';
+            document.getElementById('txtScradaPassword').value = data.password || '';
+            document.getElementById('txtScradaCompanyId').value = data.companyId || '';
+            _currentJournalId = data.journalId || '';
+            _savedScradaMapping = data.mapping || { vatCategories: {}, paymentMethods: {} };
         }
 
-        function renderScradaJournals(journals, selectedJournalId) {
-            _currentJournalId = selectedJournalId || '';
-            const cbo = document.getElementById('cboScradaJournals');
-            cbo.innerHTML = '<option value="">-- Selecteer een Journal --</option>';
-            
-            (journals || []).forEach(j => {
-                const opt = document.createElement('option');
-                opt.value = j.journalID || j.JournalID || j.id || j.Id || '';
-                opt.text = j.name || j.Name || j.nameNL || j.displayName || opt.value || 'Journal';
-                
-                if ((opt.value === _currentJournalId) && _currentJournalId !== '') {
-                    opt.selected = true;
-                }
-                cbo.appendChild(opt);
+        window.renderScradaIntegrationData = function(payload) {
+            _currentJournalId = payload.selectedJournalId || '';
+            const savedMap = payload.mapping || _savedScradaMapping || { vatCategories: {}, paymentMethods: {} };
+            _savedScradaMapping = savedMap;
+
+            const cboJournals = document.getElementById('cboScradaJournals');
+            cboJournals.innerHTML = '<option value="">-- Selecteer een Journal --</option>';
+            (payload.journals || []).forEach(j => {
+                const id = j.journalID || j.JournalID || j.id || '';
+                const name = j.name || j.Name || j.nameNL || id;
+                const opt = new Option(name, id, false, id === _currentJournalId && id !== '');
+                cboJournals.add(opt);
             });
+
+            const vatList = payload.vatCategories || [];
+            document.querySelectorAll('.scrada-vat-map').forEach(sel => {
+                const targetRate = sel.dataset.vat;
+                const savedId = (savedMap.vatCategories || {})[targetRate] || '';
+                sel.innerHTML = '<option value="">-- Niet gekoppeld --</option>';
+
+                vatList.forEach(v => {
+                    const id = v.categoryID || v.id || '';
+                    const rate = String(v.vatPerc ?? v.vatPercentage ?? '');
+                    const label = v.name || v.description || `${rate}% BTW`;
+                    const isMatch = savedId ? (id === savedId) : (rate === targetRate);
+                    sel.add(new Option(label, id, false, isMatch));
+                });
+            });
+
+            const payList = payload.paymentMethods || [];
+            document.querySelectorAll('.scrada-pay-map').forEach(sel => {
+                const posKey = sel.dataset.pay;
+                const savedId = (savedMap.paymentMethods || {})[posKey] || '';
+                const aliases = PAY_ALIASES[posKey] || [posKey];
+                sel.innerHTML = '<option value="">-- Niet gekoppeld --</option>';
+
+                payList.forEach(p => {
+                    const id = p.paymentMethodID || p.id || '';
+                    const name = p.name || p.nameNL || p.displayName || id;
+                    const lowerName = name.toLowerCase();
+                    const isMatch = savedId
+                        ? (id === savedId)
+                        : aliases.some(a => lowerName.includes(a));
+                    sel.add(new Option(name, id, false, isMatch));
+                });
+            });
+        };
+
+        function collectScradaMapping() {
+            const vatCategories = {};
+            document.querySelectorAll('.scrada-vat-map').forEach(sel => {
+                if (sel.value) vatCategories[sel.dataset.vat] = sel.value;
+            });
+
+            const paymentMethods = {};
+            document.querySelectorAll('.scrada-pay-map').forEach(sel => {
+                if (sel.value) paymentMethods[sel.dataset.pay] = sel.value;
+            });
+
+            return { vatCategories, paymentMethods };
         }
 
         function onJournalSelectionChanged() {
             _currentJournalId = document.getElementById('cboScradaJournals').value;
-            
             if (_currentJournalId) {
                 saveScradaSettings();
-                
-                const lbl = document.getElementById('lblScradaStatus');
-                if (lbl) {
-                    lbl.style.color = '#16a34a'; 
-                    lbl.innerText = 'Geselecteerde journal automatisch opgeslagen.';
-                }
+                setTimeout(() => sendHostMessage({ action: 'load_scrada_data' }), 400);
             }
         }
 
@@ -1371,29 +1411,19 @@
                 password: document.getElementById('txtScradaPassword').value || '',
                 companyId: document.getElementById('txtScradaCompanyId').value || '',
                 journalId: finalJournalId,
-                scradaAutoSend: document.getElementById('chkScradaAutoSend').checked,
-                scradaSendZero: document.getElementById('chkScradaSendZero').checked,
-                autoSendHour: parseInt(document.getElementById('nudScradaAutoHour').value || '5', 10)
+                mapping: collectScradaMapping()
             };
             sendHostMessage({ action: 'save_scrada_settings', data: payload });
         }
 
-        function loadScradaJournals() {
-            sendHostMessage({ action: 'load_scrada_journals' });
-        }
-        
-        function saveCredentialsAndLoadJournals() {
+        function saveCredentialsAndLoadData() {
             saveScradaSettings();
-            
             const lbl = document.getElementById('lblScradaStatus');
             if (lbl) {
-                lbl.style.color = '#2563eb'; 
-                lbl.innerText = 'Credentials opslaan en journals ophalen...';
+                lbl.style.color = '#2563eb';
+                lbl.innerText = 'Gegevens ophalen van Scrada...';
             }
-
-            setTimeout(() => {
-                loadScradaJournals();
-            }, 600);
+            setTimeout(() => sendHostMessage({ action: 'load_scrada_data' }), 500);
         }
 
         function createScradaJournal() {
@@ -1405,7 +1435,7 @@
             sendHostMessage({ action: 'create_scrada_journal', journalName: name });
         }
 
-        /* --- MASTER SAVE: VERZAMELT ZOWEL LEVERING ALS AFHALING --- */
+        /* --- MASTER MULTI-TAB SAVE --- */
         function saveAllSettings() {
             updateActiveStation();
 
@@ -1509,9 +1539,7 @@
                 scradaPassword: document.getElementById('txtScradaPassword').value || '',
                 scradaCompanyId: document.getElementById('txtScradaCompanyId').value || '',
                 scradaJournalId: finalJournalId,
-                scradaAutoSend: document.getElementById('chkScradaAutoSend').checked,
-                scradaSendZero: document.getElementById('chkScradaSendZero').checked,
-                scradaAutoSendHour: parseInt(document.getElementById('nudScradaAutoHour').value || '5', 10)
+                scradaMapping: collectScradaMapping()
             };
 
             sendHostMessage({ action: "save_settings", data: payload });
