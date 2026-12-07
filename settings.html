@@ -1322,6 +1322,7 @@
             const savedMap = payload.mapping || _savedScradaMapping || { vatCategories: {}, paymentMethods: {} };
             _savedScradaMapping = savedMap;
 
+            // 1. Populate Journals
             const cboJournals = document.getElementById('cboScradaJournals');
             cboJournals.innerHTML = '<option value="">-- Selecteer een Journal --</option>';
             (payload.journals || []).forEach(j => {
@@ -1331,6 +1332,7 @@
                 cboJournals.add(opt);
             });
 
+            // 2. Populate VAT Dropdowns (handles any ScradaVatCategory property casing/naming)
             const vatList = payload.vatCategories || [];
             document.querySelectorAll('.scrada-vat-map').forEach(sel => {
                 const targetRate = sel.dataset.vat;
@@ -1338,14 +1340,29 @@
                 sel.innerHTML = '<option value="">-- Niet gekoppeld --</option>';
 
                 vatList.forEach(v => {
-                    const id = v.categoryID || v.id || '';
-                    const rate = String(v.vatPerc ?? v.vatPercentage ?? '');
-                    const label = v.name || v.description || `${rate}% BTW`;
-                    const isMatch = savedId ? (id === savedId) : (rate === targetRate);
+                    const id = v.categoryID || v.CategoryID || v.id || v.Id || '';
+                    const rawName = v.nameNL || v.NameNL || v.name || v.Name || v.description || v.Description || v.code || v.Code || '';
+                    
+                    let rateVal = v.vatPerc ?? v.VatPerc ?? v.vatPercentage ?? v.VatPercentage ?? v.percentage ?? v.Percentage ?? v.rate ?? v.Rate ?? v.vatRate ?? v.VatRate;
+                    if (rateVal === undefined || rateVal === null || rateVal === '') {
+                        const numMatch = String(rawName).match(/(\d+(?:[.,]\d+)?)/);
+                        rateVal = numMatch ? numMatch[1].replace(',', '.') : '';
+                    }
+                    const rateStr = String(rateVal);
+
+                    let label = rawName;
+                    if (!label) {
+                        label = rateStr !== '' ? `${rateStr}% BTW` : id;
+                    } else if (rateStr !== '' && !label.includes(rateStr)) {
+                        label = `${label} (${rateStr}%)`;
+                    }
+
+                    const isMatch = savedId ? (id === savedId) : (rateStr === targetRate);
                     sel.add(new Option(label, id, false, isMatch));
                 });
             });
 
+            // 3. Populate Payment Method Dropdowns
             const payList = payload.paymentMethods || [];
             document.querySelectorAll('.scrada-pay-map').forEach(sel => {
                 const posKey = sel.dataset.pay;
@@ -1354,9 +1371,9 @@
                 sel.innerHTML = '<option value="">-- Niet gekoppeld --</option>';
 
                 payList.forEach(p => {
-                    const id = p.paymentMethodID || p.id || '';
-                    const name = p.name || p.nameNL || p.displayName || id;
-                    const lowerName = name.toLowerCase();
+                    const id = p.paymentMethodID || p.PaymentMethodID || p.id || p.Id || '';
+                    const name = p.nameNL || p.NameNL || p.name || p.Name || p.displayName || id;
+                    const lowerName = String(name).toLowerCase();
                     const isMatch = savedId
                         ? (id === savedId)
                         : aliases.some(a => lowerName.includes(a));
