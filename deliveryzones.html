@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Northec POS - Bestelzones</title>
+    <style>
+        :root {
+            --bg-color: #111827;
+            --surface-color: #1F2937;
+            --primary-color: #3B82F6;
+            --primary-active: #2563EB;
+            --success-color: #10B981;
+            --success-active: #059669;
+            --warning-color: #F59E0B;
+            --warning-active: #D97706;
+            --danger-color: #EF4444;
+            --danger-active: #DC2626;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            border-radius: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- TOP BAR --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .top-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-close {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-close:active { background-color: var(--danger-active); }
+
+        /* --- MAIN SPLIT LAYOUT --- */
+        .main-layout {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* LEFT: ZONES TABLE (65%) */
+        .list-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .search-bar {
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .search-input:focus { border-color: var(--primary-color); }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            border: 2px solid var(--border-color);
+            background-color: var(--surface-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 2;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 15px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 16px 15px;
+            font-size: 17px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr.editing-row {
+            background-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge-yes { background-color: rgba(16, 185, 129, 0.2); color: var(--success-color); border: 1px solid var(--success-color); }
+        .badge-no { background-color: rgba(239, 68, 68, 0.2); color: var(--danger-color); border: 1px solid var(--danger-color); }
+
+        .row-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-row {
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-edit { background-color: var(--warning-color); }
+        .btn-edit:active { background-color: var(--warning-active); }
+        .btn-delete { background-color: var(--danger-color); }
+        .btn-delete:active { background-color: var(--danger-active); }
+
+        /* RIGHT: ADD / MODIFY FORM (35%) */
+        .form-zone {
+            width: 440px;
+            background-color: var(--surface-color);
+            border-left: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            gap: 20px;
+        }
+
+        .form-header {
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .form-header.edit-mode {
+            color: var(--warning-color);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="number"] {
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .input-group input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .toggle-label {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .toggle-box {
+            width: 34px;
+            height: 34px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            background-color: var(--surface-color);
+        }
+        .toggle-box.checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .form-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            padding: 22px;
+            font-size: 20px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            background-color: var(--success-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-primary:active { background-color: var(--success-active); }
+        .btn-primary.edit-mode { background-color: var(--warning-color); }
+        .btn-primary.edit-mode:active { background-color: var(--warning-active); }
+
+        .btn-secondary {
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            cursor: pointer;
+            text-transform: uppercase;
+            display: none;
+        }
+        .btn-secondary:active { background-color: var(--border-color); }
+
+        /* --- CONFIRM DELETE MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(17, 24, 39, 0.90);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            width: 460px;
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+        }
+
+        .modal-title {
+            padding: 20px;
+            font-size: 22px;
+            font-weight: 900;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        .modal-body {
+            padding: 25px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .modal-footer {
+            display: flex;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .modal-btn-cancel { background-color: var(--border-color); }
+        .modal-btn-confirm { background-color: var(--danger-color); }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 800;
+            color: white;
+            background-color: var(--success-color);
+            z-index: 10000;
+            display: none;
+        }
+        .toast.error { background-color: var(--danger-color); }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-title">Bestelzones Beheer</div>
+        <button class="btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ SLUITEN</button>
+    </div>
+
+    <!-- MAIN SPLIT -->
+    <div class="main-layout">
+
+        <!-- LEFT: TABLE -->
+        <div class="list-zone">
+            <div class="search-bar">
+                <input type="text" id="txtSearch" class="search-input" placeholder="Zoek op postcode of plaatsnaam..." oninput="filterZones()">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Postcode</th>
+                            <th>Plaats / Zone</th>
+                            <th>Min. Prijs</th>
+                            <th>Bezorgkost</th>
+                            <th>Web</th>
+                            <th style="text-align: right;">Acties</th>
+                        </tr>
+                    </thead>
+                    <tbody id="zonesTableBody">
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Laden...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT: ADD / EDIT PANEL -->
+        <div class="form-zone">
+            <div class="form-header" id="formHeader">Nieuwe Zone</div>
+
+            <div class="input-group">
+                <label>Postcode</label>
+                <input type="text" id="txtPostalCode" placeholder="bv. 2880" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label>Plaats / Zone</label>
+                <input type="text" id="txtName" placeholder="bv. Bornem" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label>Minimumprijs (€)</label>
+                <input type="number" step="0.05" min="0" id="txtMinPrice" placeholder="0.00">
+            </div>
+
+            <div class="input-group">
+                <label>Bezorgkost (€)</label>
+                <input type="number" step="0.05" min="0" id="txtDeliveryCost" placeholder="0.00">
+            </div>
+
+            <div class="toggle-row" onclick="toggleVisibleWeb()">
+                <span class="toggle-label">Zichtbaar op Website</span>
+                <div class="toggle-box checked" id="chkVisibleWebBox">✓</div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-primary" id="btnSubmit" onclick="saveZone()">OPSLAAN</button>
+                <button class="btn-secondary" id="btnCancelEdit" onclick="resetForm()">ANNULEREN</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <div class="modal-title">Bevestiging</div>
+            <div class="modal-body" id="deleteModalText">Weet je zeker dat je deze bestelzone wilt verwijderen?</div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Nee</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">Ja, Verwijder</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let allZones = [];
+        let editingZoneId = null;
+        let pendingDeleteId = null;
+        let isVisibleWeb = true;
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('DOMContentLoaded', () => {
+            sendHostMessage({ action: 'ui_ready' });
+        });
+
+        function sendHostMessage(payload) {
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(payload);
+            }
+        }
+
+        // Normalize property casing from C# objects
+        function normalizeZone(z) {
+            return {
+                id: z.delivery_zone_shop_id ?? z.DeliveryZoneShopId ?? z.id ?? 0,
+                postalCode: (z.PostalCode ?? z.postalcode ?? z.postal_code ?? '').toString(),
+                name: (z.Name ?? z.name ?? '').toString(),
+                minPrice: parseFloat(z.MinimalPrice ?? z.minimalPrice ?? 0),
+                deliveryCost: parseFloat(z.DeliveryCost ?? z.deliveryCost ?? 0),
+                visibleWeb: Boolean(z.VisibleWeb ?? z.visibleWeb ?? true)
+            };
+        }
+
+        window.renderZones = function(rawZones) {
+            allZones = (rawZones || []).map(normalizeZone);
+            filterZones();
+        };
+
+        function filterZones() {
+            const query = document.getElementById('txtSearch').value.trim().toLowerCase();
+            const filtered = allZones.filter(z =>
+                z.postalCode.toLowerCase().includes(query) ||
+                z.name.toLowerCase().includes(query)
+            );
+            drawTable(filtered);
+        }
+
+        function drawTable(zones) {
+            const tbody = document.getElementById('zonesTableBody');
+            tbody.innerHTML = '';
+
+            if (zones.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Geen bestelzones gevonden.</td></tr>';
+                return;
+            }
+
+            zones.forEach(z => {
+                const tr = document.createElement('tr');
+                if (editingZoneId === z.id) tr.className = 'editing-row';
+
+                tr.innerHTML = `
+                    <td>${z.postalCode}</td>
+                    <td>${z.name}</td>
+                    <td>€ ${z.minPrice.toFixed(2)}</td>
+                    <td>€ ${z.deliveryCost.toFixed(2)}</td>
+                    <td><span class="badge ${z.visibleWeb ? 'badge-yes' : 'badge-no'}">${z.visibleWeb ? 'Ja' : 'Nee'}</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn-row btn-edit" onclick="startEdit(${z.id})">Bewerk</button>
+                            <button class="btn-row btn-delete" onclick="openDeleteModal(${z.id}, '${z.name.replace(/'/g, "\\'")}')">Verwijder</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- FORM & EDIT LOGIC ---
+        function startEdit(id) {
+            const zone = allZones.find(z => z.id === id);
+            if (!zone) return;
+
+            editingZoneId = zone.id;
+            document.getElementById('txtPostalCode').value = zone.postalCode;
+            document.getElementById('txtName').value = zone.name;
+            document.getElementById('txtMinPrice').value = zone.minPrice.toFixed(2);
+            document.getElementById('txtDeliveryCost').value = zone.deliveryCost.toFixed(2);
+
+            isVisibleWeb = zone.visibleWeb;
+            updateToggleUI();
+
+            // Update UI to Edit Mode
+            const header = document.getElementById('formHeader');
+            header.innerText = 'Zone Bewerken';
+            header.classList.add('edit-mode');
+
+            const btnSubmit = document.getElementById('btnSubmit');
+            btnSubmit.innerText = 'WIJZIGINGEN OPSLAAN';
+            btnSubmit.classList.add('edit-mode');
+
+            document.getElementById('btnCancelEdit').style.display = 'block';
+            filterZones();
+        }
+
+        function resetForm() {
+            editingZoneId = null;
+            document.getElementById('txtPostalCode').value = '';
+            document.getElementById('txtName').value = '';
+            document.getElementById('txtMinPrice').value = '';
+            document.getElementById('txtDeliveryCost').value = '';
+
+            isVisibleWeb = true;
+            updateToggleUI();
+
+            const header = document.getElementById('formHeader');
+            header.innerText = 'Nieuwe Zone';
+            header.classList.remove('edit-mode');
+
+            const btnSubmit = document.getElementById('btnSubmit');
+            btnSubmit.innerText = 'OPSLAAN';
+            btnSubmit.classList.remove('edit-mode');
+
+            document.getElementById('btnCancelEdit').style.display = 'none';
+            filterZones();
+        }
+
+        function toggleVisibleWeb() {
+            isVisibleWeb = !isVisibleWeb;
+            updateToggleUI();
+        }
+
+        function updateToggleUI() {
+            const box = document.getElementById('chkVisibleWebBox');
+            if (isVisibleWeb) {
+                box.classList.add('checked');
+                box.innerText = '✓';
+            } else {
+                box.classList.remove('checked');
+                box.innerText = '';
+            }
+        }
+
+        function saveZone() {
+            const postalCode = document.getElementById('txtPostalCode').value.trim();
+            const name = document.getElementById('txtName').value.trim();
+            const minPrice = document.getElementById('txtMinPrice').value.trim();
+            const deliveryCost = document.getElementById('txtDeliveryCost').value.trim();
+
+            if (!postalCode || !name) {
+                showToast('Vul postcode en plaatsnaam in.', true);
+                return;
+            }
+
+            if (editingZoneId !== null) {
+                sendHostMessage({
+                    action: 'update_zone',
+                    id: editingZoneId,
+                    postalCode: postalCode,
+                    name: name,
+                    minPrice: minPrice || '0',
+                    deliveryCost: deliveryCost || '0',
+                    visibleWeb: isVisibleWeb
+                });
+                showToast('Bestelzone bijgewerkt!', false);
+            } else {
+                sendHostMessage({
+                    action: 'add_zone',
+                    postalCode: postalCode,
+                    name: name,
+                    minPrice: minPrice || '0',
+                    deliveryCost: deliveryCost || '0',
+                    visibleWeb: isVisibleWeb
+                });
+                showToast('Bestelzone toegevoegd!', false);
+            }
+
+            resetForm();
+        }
+
+        // --- DELETE MODAL ---
+        function openDeleteModal(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('deleteModalText').innerText = `Weet je zeker dat je "${name}" wilt verwijderen?`;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        function confirmDelete() {
+            if (pendingDeleteId !== null) {
+                if (editingZoneId === pendingDeleteId) resetForm();
+                sendHostMessage({ action: 'delete_zone', id: pendingDeleteId });
+                showToast('Bestelzone verwijderd.', false);
+            }
+            closeDeleteModal();
+        }
+
+        window.showToast = function(msg, isError) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = isError ? 'toast error' : 'toast';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        };
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('deleteModal').style.display === 'flex') closeDeleteModal();
+                else if (editingZoneId !== null) resetForm();
+                else sendHostMessage({ action: 'close_form' });
+            }
+        });
+    </script>
+</body>
+</html>
