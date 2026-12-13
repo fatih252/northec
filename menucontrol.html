@@ -488,7 +488,7 @@
             flex-direction: column;
             box-shadow: 0 15px 50px rgba(0,0,0,0.85);
         }
-        .modal-card.narrow { width: 700px; }
+        .modal-card.narrow { width: 680px; }
 
         .modal-header {
             padding: 22px 28px;
@@ -635,15 +635,6 @@
             color: white;
         }
 
-        /* Printer Routing List in Category Modal */
-        .printer-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 210px;
-            overflow-y: auto;
-        }
-
         .modal-footer {
             display: flex;
             border-top: 2px solid var(--border-color);
@@ -665,11 +656,11 @@
         .btn-modal-save:active { background-color: var(--success-active); }
 
         .btn-upload-photo {
-            padding: 18px 20px;
+            padding: 18px 22px;
             background-color: var(--purple-color);
             color: white;
             border: none;
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 900;
             cursor: pointer;
             text-transform: uppercase;
@@ -747,7 +738,7 @@
                         </tr>
                     </thead>
                     <tbody id="productsTableBody">
-                        <tr><td colspan="8" style="text-align: center; padding: 50px; color: var(--text-muted); font-size: 20px;">Selecteer een categorie...</td></tr>
+                        <tr><td colspan="8" style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 800; font-size: 20px;">Selecteer een categorie...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -789,14 +780,6 @@
                         <span>Zichtbaar op Website</span>
                         <span id="iconCatWeb">✓</span>
                     </div>
-                </div>
-
-                <div class="field-group">
-                    <label class="field-label">Keuken / Bon Printers voor deze Categorie</label>
-                    <div id="catPrintersNotice" style="font-size: 16px; font-weight: 700; color: var(--warning-color); display: none;">
-                        Sla deze nieuwe categorie eerst op om printers te koppelen.
-                    </div>
-                    <div class="printer-list" id="catPrintersList"></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -883,19 +866,14 @@
                     </div>
                 </div>
 
-                <!-- COLOR, BARCODE & FTP IMAGE UPLOAD -->
-                <div class="field-group">
-                    <label class="field-label">Knopkleur op Kassa</label>
-                    <div class="color-palette" id="prodColorPalette"></div>
-                </div>
-
-                <div class="form-grid-2">
+                <!-- COLOR & IMAGE UPLOAD -->
+                <div class="form-grid-2" style="align-items: end;">
                     <div class="field-group">
-                        <label class="field-label">Barcode (Optioneel - Scan of Typ)</label>
-                        <input type="text" id="prodBarcode" class="field-input" placeholder="Scan barcode..." autocomplete="off">
+                        <label class="field-label">Knopkleur op Kassa</label>
+                        <div class="color-palette" id="prodColorPalette"></div>
                     </div>
-                    <div class="field-group" style="justify-content: flex-end;">
-                        <button class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">📷 Website Foto Uploaden (FTP)</button>
+                    <div class="field-group">
+                        <button class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">📷 Laad afbeelding</button>
                     </div>
                 </div>
 
@@ -925,8 +903,7 @@
             id: 0,
             is_visible: true,
             visible_web: true,
-            colorHex: '',
-            printers: []
+            colorHex: ''
         };
 
         let prodState = {
@@ -1044,7 +1021,7 @@
 
             const filtered = products.filter(p => {
                 if (!q) return true;
-                return `${p.name} ${p.description} ${p.pos_value.toFixed(2)} ${p.barcode_id}`.toLowerCase().includes(q);
+                return `${p.name} ${p.description} ${p.pos_value.toFixed(2)}`.toLowerCase().includes(q);
             });
 
             if (filtered.length === 0) {
@@ -1198,8 +1175,7 @@
                 id: data.id || 0,
                 is_visible: Boolean(data.is_visible),
                 visible_web: Boolean(data.visible_web),
-                colorHex: data.colorHex || '',
-                printers: data.printers || []
+                colorHex: data.colorHex || ''
             };
 
             document.getElementById('catModalTitle').innerText = catState.id === 0 ? 'Nieuwe Categorie' : 'Categorie Bewerken';
@@ -1209,7 +1185,6 @@
 
             syncCatFlagsUI();
             renderCatColorPalette();
-            renderCatPrinters();
 
             document.getElementById('categoryModal').style.display = 'flex';
             document.getElementById('catName').focus();
@@ -1231,29 +1206,6 @@
             document.getElementById('iconCatWeb').innerText = catState.visible_web ? '✓' : '☐';
         }
 
-        function renderCatPrinters() {
-            const notice = document.getElementById('catPrintersNotice');
-            const list = document.getElementById('catPrintersList');
-            list.innerHTML = '';
-
-            if (catState.id === 0) {
-                notice.style.display = 'block';
-                return;
-            }
-            notice.style.display = 'none';
-
-            catState.printers.forEach((pr, idx) => {
-                const row = document.createElement('div');
-                row.className = `check-card ${pr.enabled ? 'active' : ''}`;
-                row.innerHTML = `<span>🖨 ${pr.name}</span><span>${pr.enabled ? '✓ Actief' : '☐ Uit'}</span>`;
-                row.onclick = () => {
-                    catState.printers[idx].enabled = !catState.printers[idx].enabled;
-                    renderCatPrinters();
-                };
-                list.appendChild(row);
-            });
-        }
-
         function closeCategoryModal() {
             document.getElementById('categoryModal').style.display = 'none';
         }
@@ -1272,8 +1224,7 @@
                 description: document.getElementById('catDesc').value.trim(),
                 is_visible: catState.is_visible,
                 visible_web: catState.visible_web,
-                colorHex: catState.colorHex,
-                printers: catState.printers
+                colorHex: catState.colorHex
             });
 
             closeCategoryModal();
@@ -1335,13 +1286,12 @@
             document.getElementById('prodDesc').value = data.description || '';
             document.getElementById('prodPosPrice').value = data.pos_value !== undefined ? parseFloat(data.pos_value).toFixed(2) : '';
             document.getElementById('prodWebPrice').value = data.web_value !== undefined ? parseFloat(data.web_value).toFixed(2) : '';
-            document.getElementById('prodBarcode').value = data.barcode_id || '';
 
             const btnImg = document.getElementById('btnUploadImage');
             btnImg.disabled = prodState.product_id === 0;
             btnImg.innerText = prodState.product_id === 0
-                ? '📷 Sla eerst op voor foto upload'
-                : '📷 Website Foto Uploaden (FTP)';
+                ? '📷 Sla eerst op voor afbeelding'
+                : '📷 Laad afbeelding';
 
             syncPricesEqualUI();
             syncProdFlagsUI();
@@ -1424,7 +1374,7 @@
         window.setUploadState = function(isUploading) {
             const btn = document.getElementById('btnUploadImage');
             btn.disabled = isUploading;
-            btn.innerText = isUploading ? '⏳ Bezig met uploaden...' : '📷 Website Foto Uploaden (FTP)';
+            btn.innerText = isUploading ? '⏳ Bezig met laden...' : '📷 Laad afbeelding';
         };
 
         function closeProductModal() {
@@ -1457,7 +1407,6 @@
                 vat_percentage_table: prodState.vat_table,
                 vat_percentage: prodState.vat_delivery,
                 vat_percentage_takeaway: prodState.vat_takeaway,
-                barcode_id: document.getElementById('prodBarcode').value.trim(),
                 colorHex: prodState.colorHex
             });
 
