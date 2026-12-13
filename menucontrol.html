@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Northec POS - Menu & Productbeheer</title>
+    <style>
+        :root {
+            --bg-color: #111827;
+            --surface-color: #1F2937;
+            --surface-alt: #18202F;
+            --primary-color: #3B82F6;
+            --primary-active: #2563EB;
+            --success-color: #10B981;
+            --success-active: #059669;
+            --warning-color: #F59E0B;
+            --warning-active: #D97706;
+            --purple-color: #8B5CF6;
+            --danger-color: #EF4444;
+            --danger-active: #DC2626;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            border-radius: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- TOP HEADER --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 22px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .top-title {
+            font-size: 23px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-badge {
+            padding: 6px 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .btn-close {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-close:active { background-color: var(--danger-active); }
+
+        /* --- MAIN WORKSPACE --- */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LEFT SIDEBAR: CATEGORIES (320px) --- */
+        .cat-sidebar {
+            width: 330px;
+            background-color: var(--surface-color);
+            border-right: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .cat-header {
+            padding: 14px 16px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cat-header-title {
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .btn-add-cat {
+            padding: 9px 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-add-cat:active { background-color: var(--primary-active); }
+
+        .cat-list {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .cat-list::-webkit-scrollbar { display: none; }
+
+        .cat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 14px;
+            border-bottom: 1px solid var(--border-color);
+            border-left: 6px solid transparent;
+            cursor: pointer;
+            gap: 10px;
+            background-color: var(--surface-color);
+        }
+        .cat-item:hover { background-color: rgba(255,255,255,0.03); }
+        .cat-item.active {
+            background-color: var(--bg-color);
+            border-left-color: var(--primary-color);
+        }
+        .cat-item.hidden-cat {
+            opacity: 0.55;
+        }
+
+        .cat-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+        }
+
+        .cat-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .cat-name {
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-transform: uppercase;
+        }
+
+        .cat-meta {
+            display: flex;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .cat-controls {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            background-color: var(--bg-color);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-icon:hover { color: white; border-color: var(--primary-color); }
+        .btn-icon:active { background-color: var(--primary-color); color: white; }
+        .btn-icon.edit { color: var(--warning-color); }
+
+        /* --- RIGHT PANEL: PRODUCTS AREA --- */
+        .products-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .products-toolbar {
+            padding: 14px 20px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .active-cat-label {
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+
+        .search-input {
+            flex: 1;
+            max-width: 380px;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .search-input:focus { border-color: var(--primary-color); }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-pill {
+            padding: 12px 16px;
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .toggle-pill.active {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+            background-color: rgba(245, 158, 11, 0.12);
+        }
+
+        .btn-new-product {
+            padding: 13px 22px;
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-new-product:active { background-color: var(--success-active); }
+
+        /* --- PRODUCTS TABLE --- */
+        .table-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 5;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 14px;
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+        tbody tr.inactive-row {
+            opacity: 0.55;
+        }
+
+        .prod-title-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prod-color-bar {
+            width: 8px;
+            height: 38px;
+            flex-shrink: 0;
+            background-color: var(--border-color);
+        }
+
+        .prod-name-text {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .prod-desc-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            max-width: 280px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Inline Price Inputs */
+        .inline-price-wrap {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            width: 112px;
+            padding: 0 8px;
+        }
+        .inline-price-wrap:focus-within {
+            border-color: var(--primary-color);
+        }
+        .inline-price-wrap span {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+        .inline-price {
+            width: 100%;
+            padding: 9px 0;
+            background: transparent;
+            border: none;
+            color: var(--success-color);
+            font-size: 16px;
+            font-weight: 900;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Visibility Quick Toggle Pill */
+        .vis-toggle {
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+            min-width: 68px;
+        }
+        .vis-on {
+            background-color: rgba(16, 185, 129, 0.16);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+        .vis-off {
+            background-color: rgba(239, 68, 68, 0.14);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .vat-info {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .btn-row {
+            padding: 9px 13px;
+            font-size: 13px;
+            font-weight: 800;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-edit-prod { background-color: var(--warning-color); }
+        .btn-edit-prod:active { background-color: var(--warning-active); }
+        .btn-copy-prod { background-color: var(--primary-color); }
+        .btn-copy-prod:active { background-color: var(--primary-active); }
+
+        /* --- MODALS (CATEGORY & PRODUCT) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(17, 24, 39, 0.90);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            width: 720px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.85);
+        }
+        .modal-card.narrow { width: 580px; }
+
+        .modal-header {
+            padding: 18px 24px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 21px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .modal-id-badge {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field-label {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .field-input {
+            padding: 13px 14px;
+            font-size: 16px;
+            font-weight: 700;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .field-input:focus { border-color: var(--primary-color); }
+        .field-input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Color Swatch Picker */
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .swatch {
+            width: 38px;
+            height: 38px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 900;
+            color: white;
+        }
+        .swatch.selected {
+            outline: 3px solid white;
+            border-color: #000;
+        }
+
+        .custom-color-input {
+            width: 44px;
+            height: 38px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-color);
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        /* Modal Toggle Buttons */
+        .check-card {
+            padding: 14px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .check-card.active {
+            border-color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.14);
+            color: white;
+        }
+
+        /* VAT Quick Selector Pills */
+        .vat-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        .vat-pill {
+            padding: 11px 4px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .vat-pill:last-child { border-right: none; }
+        .vat-pill.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Printer Routing List in Category Modal */
+        .printer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 170px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            border-top: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 19px;
+            font-size: 17px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-modal-cancel { background-color: var(--border-color); }
+        .btn-modal-save { background-color: var(--success-color); }
+        .btn-modal-save:active { background-color: var(--success-active); }
+
+        .btn-upload-photo {
+            padding: 13px 18px;
+            background-color: var(--purple-color);
+            color: white;
+            border: none;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+        }
+        .btn-upload-photo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            background-color: var(--success-color);
+            z-index: 20000;
+            display: none;
+        }
+        .toast.error { background-color: var(--danger-color); }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-left">
+            <div class="top-title">Menu & Productbeheer</div>
+            <div class="stats-badge" id="lblMenuStats">0 Categorieën • 0 Producten</div>
+        </div>
+        <button class="btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ Sluiten</button>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+
+        <!-- LEFT: CATEGORIES -->
+        <div class="cat-sidebar">
+            <div class="cat-header">
+                <span class="cat-header-title">Categorieën</span>
+                <button class="btn-add-cat" onclick="requestCategoryModal(0)">+ Categorie</button>
+            </div>
+            <div class="cat-list" id="categoryList"></div>
+        </div>
+
+        <!-- RIGHT: PRODUCTS -->
+        <div class="products-panel">
+            <div class="products-toolbar">
+                <div class="toolbar-left">
+                    <span class="active-cat-label" id="lblActiveCategory">-</span>
+                    <input type="text" id="txtSearchProducts" class="search-input" placeholder="Zoek product op naam, beschrijving of prijs..." oninput="drawProductsTable()">
+                </div>
+                <div class="toolbar-right">
+                    <div class="toggle-pill" id="btnShowAllToggle" onclick="toggleShowAllProducts()">☐ Toon Verborgen</div>
+                    <button class="btn-new-product" onclick="requestProductModal(0)">+ Nieuw Product</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 78px;">Volgorde</th>
+                            <th>Product & Beschrijving</th>
+                            <th style="width: 130px;">Kassa Prijs</th>
+                            <th style="width: 130px;">Web Prijs</th>
+                            <th style="width: 90px;">Kassa</th>
+                            <th style="width: 90px;">Website</th>
+                            <th style="width: 120px;">BTW (T/L/A)</th>
+                            <th style="text-align: right; width: 175px;">Acties</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr><td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">Selecteer een categorie...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: EDIT / ADD CATEGORY (EditMainProduct Replacement)
+         ========================================================= -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-card narrow">
+            <div class="modal-header">
+                <span class="modal-title" id="catModalTitle">Categorie Bewerken</span>
+                <span class="modal-id-badge" id="catModalNr">Nieuw</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label class="field-label">Categorienaam</label>
+                    <input type="text" id="catName" class="field-input" placeholder="bv. Pizza's, Pasta, Dranken..." autocomplete="off">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Beschrijving (Optioneel)</label>
+                    <input type="text" id="catDesc" class="field-input" placeholder="Optionele toelichting op website..." autocomplete="off">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Knopkleur op Kassa</label>
+                    <div class="color-palette" id="catColorPalette"></div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="check-card active" id="chkCatPos" onclick="toggleCatFlag('pos')">
+                        <span>Zichtbaar op Kassa</span>
+                        <span id="iconCatPos">✓</span>
+                    </div>
+                    <div class="check-card active" id="chkCatWeb" onclick="toggleCatFlag('web')">
+                        <span>Zichtbaar op Website</span>
+                        <span id="iconCatWeb">✓</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Keuken / Bon Printers voor deze Categorie</label>
+                    <div id="catPrintersNotice" style="font-size: 13px; color: var(--warning-color); display: none;">
+                        Sla deze nieuwe categorie eerst op om printers te koppelen.
+                    </div>
+                    <div class="printer-list" id="catPrintersList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeCategoryModal()">Annuleren</button>
+                <button class="btn-modal btn-modal-save" onclick="submitCategoryModal()">Categorie Opslaan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: EDIT / ADD PRODUCT (EditProduct Replacement)
+         ========================================================= -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title" id="prodModalTitle">Product Bewerken</span>
+                <span class="modal-id-badge" id="prodModalNr">Nieuw</span>
+            </div>
+            <div class="modal-body">
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label class="field-label">Productnaam</label>
+                        <input type="text" id="prodName" class="field-input" placeholder="bv. Pizza Margherita" autocomplete="off">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Categorie</label>
+                        <select id="prodCategorySelect" class="field-input"></select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Beschrijving / Ingrediënten</label>
+                    <input type="text" id="prodDesc" class="field-input" placeholder="bv. Tomatensaus, mozzarella, oregano..." autocomplete="off">
+                </div>
+
+                <!-- PRICING BLOCK -->
+                <div class="form-grid-3">
+                    <div class="field-group">
+                        <label class="field-label">Prijs Kassa (€)</label>
+                        <input type="number" step="0.05" min="0" id="prodPosPrice" class="field-input" placeholder="0.00" oninput="onPosPriceInput()">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Prijs Website (€)</label>
+                        <input type="number" step="0.05" min="0" id="prodWebPrice" class="field-input" placeholder="0.00">
+                    </div>
+                    <div class="field-group" style="justify-content: flex-end;">
+                        <div class="check-card active" id="chkPricesEqual" onclick="togglePricesEqual()">
+                            <span>Gelijk Houden</span>
+                            <span id="iconPricesEqual">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BELGIAN VAT SELECTORS -->
+                <div class="form-grid-3">
+                    <div class="field-group">
+                        <label class="field-label">BTW Tafel (%)</label>
+                        <div class="vat-pills" id="vatTablePills"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">BTW Levering (%)</label>
+                        <div class="vat-pills" id="vatDeliveryPills"></div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">BTW Afhaling (%)</label>
+                        <div class="vat-pills" id="vatTakeawayPills"></div>
+                    </div>
+                </div>
+
+                <!-- VISIBILITY & EDITABLE -->
+                <div class="form-grid-3">
+                    <div class="check-card active" id="chkProdPos" onclick="toggleProdFlag('pos')">
+                        <span>Zichtbaar Kassa</span>
+                        <span id="iconProdPos">✓</span>
+                    </div>
+                    <div class="check-card active" id="chkProdWeb" onclick="toggleProdFlag('web')">
+                        <span>Zichtbaar Web</span>
+                        <span id="iconProdWeb">✓</span>
+                    </div>
+                    <div class="check-card" id="chkProdEditable" onclick="toggleProdFlag('editable')">
+                        <span>Vrije Prijs Invoer</span>
+                        <span id="iconProdEditable">☐</span>
+                    </div>
+                </div>
+
+                <!-- COLOR, BARCODE & FTP IMAGE UPLOAD -->
+                <div class="field-group">
+                    <label class="field-label">Knopkleur op Kassa</label>
+                    <div class="color-palette" id="prodColorPalette"></div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field-group">
+                        <label class="field-label">Barcode (Optioneel - Scan of Typ)</label>
+                        <input type="text" id="prodBarcode" class="field-input" placeholder="Scan barcode..." autocomplete="off">
+                    </div>
+                    <div class="field-group" style="justify-content: flex-end;">
+                        <button class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">📷 Website Foto Uploaden (FTP)</button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeProductModal()">Annuleren</button>
+                <button class="btn-modal btn-modal-save" onclick="submitProductModal()">Product Opslaan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const PRESET_COLORS = [
+            '', '#3B82F6', '#10B981', '#F59E0B', '#EF4444',
+            '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#6366F1'
+        ];
+        const VAT_RATES = [0, 6, 12, 21];
+
+        let categories = [];
+        let activeCategoryId = 0;
+        let products = [];
+        let showAllProducts = false;
+
+        // Category Modal State
+        let catState = {
+            id: 0,
+            is_visible: true,
+            visible_web: true,
+            colorHex: '',
+            printers: []
+        };
+
+        // Product Modal State
+        let prodState = {
+            product_id: 0,
+            main_product_id: 0,
+            prices_equal: true,
+            is_visible: true,
+            visible_web: true,
+            value_editable: false,
+            vat_table: 12,
+            vat_delivery: 6,
+            vat_takeaway: 6,
+            colorHex: ''
+        };
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('DOMContentLoaded', () => {
+            sendHostMessage({ action: 'ui_ready' });
+        });
+
+        function sendHostMessage(payload) {
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(payload);
+            }
+        }
+
+        // =========================================================
+        // CATEGORIES SIDEBAR
+        // =========================================================
+        window.renderCategories = function(payload) {
+            categories = payload.categories || [];
+            activeCategoryId = payload.activeCategoryId || (categories[0]?.id ?? 0);
+
+            const list = document.getElementById('categoryList');
+            list.innerHTML = '';
+
+            categories.forEach((cat, idx) => {
+                const div = document.createElement('div');
+                const isActive = cat.id === activeCategoryId;
+                div.className = `cat-item ${isActive ? 'active' : ''} ${!cat.is_visible && !cat.visible_web ? 'hidden-cat' : ''}`;
+
+                const dotColor = cat.colorHex || '#3B82F6';
+
+                div.innerHTML = `
+                    <div class="cat-info">
+                        <div class="cat-name-row">
+                            <span class="color-dot" style="background-color: ${dotColor}"></span>
+                            <span class="cat-name">${cat.name}</span>
+                        </div>
+                        <div class="cat-meta">
+                            <span>${cat.is_visible ? '✓ KASSA' : '✕ KASSA'}</span>
+                            <span>•</span>
+                            <span>${cat.visible_web ? '✓ WEB' : '✕ WEB'}</span>
+                        </div>
+                    </div>
+                    <div class="cat-controls" onclick="event.stopPropagation()">
+                        <button class="btn-icon" title="Omhoog" ${idx === 0 ? 'disabled' : ''} onclick="moveCategory(${idx}, -1)">▲</button>
+                        <button class="btn-icon" title="Omlaag" ${idx === categories.length - 1 ? 'disabled' : ''} onclick="moveCategory(${idx}, 1)">▼</button>
+                        <button class="btn-icon edit" title="Bewerk Categorie" onclick="requestCategoryModal(${cat.id})">✎</button>
+                    </div>
+                `;
+
+                div.onclick = () => {
+                    activeCategoryId = cat.id;
+                    document.getElementById('txtSearchProducts').value = '';
+                    window.renderCategories({ activeCategoryId, categories });
+                    sendHostMessage({ action: 'select_category', mainProductId: cat.id, showAll: showAllProducts });
+                };
+
+                div.ondblclick = () => requestCategoryModal(cat.id);
+                list.appendChild(div);
+            });
+
+            const activeObj = categories.find(c => c.id === activeCategoryId);
+            document.getElementById('lblActiveCategory').innerText = activeObj ? activeObj.name : '-';
+            updateHeaderStats();
+        };
+
+        function moveCategory(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= categories.length) return;
+            sendHostMessage({
+                action: 'swap_category_sort',
+                currentId: categories[index].id,
+                targetId: categories[targetIndex].id
+            });
+        }
+
+        // =========================================================
+        // PRODUCTS TABLE
+        // =========================================================
+        window.renderProducts = function(prodList) {
+            products = prodList || [];
+            drawProductsTable();
+            updateHeaderStats();
+        };
+
+        function updateHeaderStats() {
+            document.getElementById('lblMenuStats').innerText =
+                `${categories.length} Categorieën • ${products.length} Producten in lijst`;
+        }
+
+        function toggleShowAllProducts() {
+            showAllProducts = !showAllProducts;
+            const btn = document.getElementById('btnShowAllToggle');
+            btn.classList.toggle('active', showAllProducts);
+            btn.innerText = showAllProducts ? '☑ Toon Verborgen' : '☐ Toon Verborgen';
+            sendHostMessage({ action: 'toggle_show_all', showAll: showAllProducts });
+        }
+
+        function drawProductsTable() {
+            const tbody = document.getElementById('productsTableBody');
+            const q = document.getElementById('txtSearchProducts').value.trim().toLowerCase();
+            tbody.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                if (!q) return true;
+                return `${p.name} ${p.description} ${p.pos_value.toFixed(2)} ${p.barcode_id}`.toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 45px; color: var(--text-muted); font-weight: 700;">Geen producten gevonden in deze categorie.</td></tr>';
+                return;
+            }
+
+            const isSearchActive = q.length > 0;
+
+            filtered.forEach((p, idx) => {
+                const tr = document.createElement('tr');
+                if (!p.is_visible && !p.visible_web) tr.className = 'inactive-row';
+
+                const barColor = p.colorHex || 'var(--primary-color)';
+
+                tr.ondblclick = () => requestProductModal(p.product_id);
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="btn-icon" ${isSearchActive || idx === 0 ? 'disabled' : ''} onclick="moveProduct(${idx}, -1)">▲</button>
+                            <button class="btn-icon" ${isSearchActive || idx === filtered.length - 1 ? 'disabled' : ''} onclick="moveProduct(${idx}, 1)">▼</button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="prod-title-cell">
+                            <div class="prod-color-bar" style="background-color: ${barColor}"></div>
+                            <div>
+                                <div class="prod-name-text">${p.name} ${p.show_image ? '📷' : ''}</div>
+                                ${p.description ? `<div class="prod-desc-text">${p.description}</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="inline-price-wrap">
+                            <span>€</span>
+                            <input type="number" step="0.05" class="inline-price" value="${p.pos_value.toFixed(2)}"
+                                onchange="quickSavePrice(${p.product_id}, this.value, 'pos', ${p.web_value})">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="inline-price-wrap">
+                            <span>€</span>
+                            <input type="number" step="0.05" class="inline-price" value="${p.web_value.toFixed(2)}"
+                                onchange="quickSavePrice(${p.product_id}, this.value, 'web', ${p.pos_value})">
+                        </div>
+                    </td>
+                    <td>
+                        <span class="vis-toggle ${p.is_visible ? 'vis-on' : 'vis-off'}"
+                            onclick="quickToggleVis(${p.product_id}, 'pos', ${!p.is_visible})">
+                            ${p.is_visible ? 'Actief' : 'Uit'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="vis-toggle ${p.visible_web ? 'vis-on' : 'vis-off'}"
+                            onclick="quickToggleVis(${p.product_id}, 'web', ${!p.visible_web})">
+                            ${p.visible_web ? 'Actief' : 'Uit'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="vat-info">${p.vat_percentage_table}% / ${p.vat_percentage}% / ${p.vat_percentage_takeaway}%</span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="btn-row btn-copy-prod" title="Dupliceer Product" onclick="duplicateProduct(${p.product_id})">Kopie</button>
+                            <button class="btn-row btn-edit-prod" onclick="requestProductModal(${p.product_id})">Bewerk</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function moveProduct(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= products.length) return;
+            sendHostMessage({
+                action: 'swap_product_sort',
+                currentId: products[index].product_id,
+                targetId: products[targetIndex].product_id
+            });
+        }
+
+        function quickSavePrice(productId, newValStr, changedField, otherVal) {
+            const parsed = parseFloat(newValStr);
+            if (isNaN(parsed) || parsed < 0) return;
+
+            const posVal = changedField === 'pos' ? parsed : otherVal;
+            const webVal = changedField === 'web' ? parsed : otherVal;
+
+            sendHostMessage({
+                action: 'quick_update_price',
+                product_id: productId,
+                pos_value: posVal.toFixed(2),
+                web_value: webVal.toFixed(2)
+            });
+            showToast('Prijs direct bijgewerkt!', false);
+        }
+
+        function quickToggleVis(productId, field, nextVal) {
+            sendHostMessage({
+                action: 'quick_toggle_visibility',
+                product_id: productId,
+                field: field,
+                value: nextVal
+            });
+        }
+
+        // =========================================================
+        // COLOR PALETTE RENDERER
+        // =========================================================
+        function renderColorPalette(containerId, currentHex, onSelectCallback) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+
+            PRESET_COLORS.forEach(hex => {
+                const sw = document.createElement('div');
+                const isSelected = (currentHex || '').toLowerCase() === hex.toLowerCase();
+                sw.className = `swatch ${isSelected ? 'selected' : ''}`;
+                sw.style.backgroundColor = hex || '#374151';
+                sw.innerText = hex === '' ? '∅' : (isSelected ? '✓' : '');
+                sw.title = hex === '' ? 'Standaard kleur' : hex;
+                sw.onclick = () => onSelectCallback(hex);
+                box.appendChild(sw);
+            });
+
+            const custom = document.createElement('input');
+            custom.type = 'color';
+            custom.className = 'custom-color-input';
+            custom.value = currentHex && currentHex.startsWith('#') ? currentHex : '#3B82F6';
+            custom.onchange = (e) => onSelectCallback(e.target.value);
+            box.appendChild(custom);
+        }
+
+        // =========================================================
+        // CATEGORY MODAL LOGIC
+        // =========================================================
+        function requestCategoryModal(catId) {
+            sendHostMessage({ action: 'get_category_detail', mainProductId: catId });
+        }
+
+        window.openCategoryModalWithData = function(data) {
+            catState = {
+                id: data.id || 0,
+                is_visible: Boolean(data.is_visible),
+                visible_web: Boolean(data.visible_web),
+                colorHex: data.colorHex || '',
+                printers: data.printers || []
+            };
+
+            document.getElementById('catModalTitle').innerText = catState.id === 0 ? 'Nieuwe Categorie' : 'Categorie Bewerken';
+            document.getElementById('catModalNr').innerText = catState.id === 0 ? 'Nieuw' : `ID #${catState.id}`;
+            document.getElementById('catName').value = data.name || '';
+            document.getElementById('catDesc').value = data.description || '';
+
+            syncCatFlagsUI();
+            renderColorPalette('catColorPalette', catState.colorHex, (hex) => {
+                catState.colorHex = hex;
+                renderColorPalette('catColorPalette', catState.colorHex, arguments.callee);
+            });
+            renderCatPrinters();
+
+            document.getElementById('categoryModal').style.display = 'flex';
+            document.getElementById('catName').focus();
+        };
+
+        function toggleCatFlag(which) {
+            if (which === 'pos') catState.is_visible = !catState.is_visible;
+            else if (which === 'web') catState.visible_web = !catState.visible_web;
+            syncCatFlagsUI();
+        }
+
+        function syncCatFlagsUI() {
+            const bPos = document.getElementById('chkCatPos');
+            bPos.classList.toggle('active', catState.is_visible);
+            document.getElementById('iconCatPos').innerText = catState.is_visible ? '✓' : '☐';
+
+            const bWeb = document.getElementById('chkCatWeb');
+            bWeb.classList.toggle('active', catState.visible_web);
+            document.getElementById('iconCatWeb').innerText = catState.visible_web ? '✓' : '☐';
+        }
+
+        function renderCatPrinters() {
+            const notice = document.getElementById('catPrintersNotice');
+            const list = document.getElementById('catPrintersList');
+            list.innerHTML = '';
+
+            if (catState.id === 0) {
+                notice.style.display = 'block';
+                return;
+            }
+            notice.style.display = 'none';
+
+            catState.printers.forEach((pr, idx) => {
+                const row = document.createElement('div');
+                row.className = `check-card ${pr.enabled ? 'active' : ''}`;
+                row.innerHTML = `<span>🖨 ${pr.name}</span><span>${pr.enabled ? '✓ Actief' : '☐ Uit'}</span>`;
+                row.onclick = () => {
+                    catState.printers[idx].enabled = !catState.printers[idx].enabled;
+                    renderCatPrinters();
+                };
+                list.appendChild(row);
+            });
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+
+        function submitCategoryModal() {
+            const name = document.getElementById('catName').value.trim();
+            if (!name) {
+                showToast('Vul een categorienaam in.', true);
+                return;
+            }
+
+            sendHostMessage({
+                action: 'save_category',
+                id: catState.id,
+                name: name,
+                description: document.getElementById('catDesc').value.trim(),
+                is_visible: catState.is_visible,
+                visible_web: catState.visible_web,
+                colorHex: catState.colorHex,
+                printers: catState.printers
+            });
+
+            closeCategoryModal();
+            showToast('Categorie opgeslagen!', false);
+        }
+
+        // =========================================================
+        // PRODUCT MODAL LOGIC
+        // =========================================================
+        function requestProductModal(prodId) {
+            if (categories.length === 0) {
+                showToast('Maak eerst een categorie aan.', true);
+                return;
+            }
+            sendHostMessage({ action: 'get_product_detail', productId: prodId });
+        }
+
+        function duplicateProduct(prodId) {
+            const src = products.find(p => p.product_id === prodId);
+            if (!src) return;
+
+            window.openProductModalWithData({
+                ...src,
+                product_id: 0,
+                name: `${src.name} (Kopie)`,
+                prices_equal: src.pos_value === src.web_value
+            });
+            showToast('Kopie geladen — pas aan en klik op Opslaan.', false);
+        }
+
+        window.openProductModalWithData = function(data) {
+            prodState = {
+                product_id: data.product_id || 0,
+                main_product_id: data.main_product_id || activeCategoryId,
+                prices_equal: data.prices_equal !== undefined ? Boolean(data.prices_equal) : (data.pos_value === data.web_value),
+                is_visible: Boolean(data.is_visible),
+                visible_web: Boolean(data.visible_web),
+                value_editable: Boolean(data.value_editable),
+                vat_table: data.vat_percentage_table ?? 12,
+                vat_delivery: data.vat_percentage ?? 6,
+                vat_takeaway: data.vat_percentage_takeaway ?? 6,
+                colorHex: data.colorHex || ''
+            };
+
+            document.getElementById('prodModalTitle').innerText = prodState.product_id === 0 ? 'Nieuw Product' : 'Product Bewerken';
+            document.getElementById('prodModalNr').innerText = prodState.product_id === 0 ? 'Nieuw' : `ID #${prodState.product_id}`;
+
+            // Populate Category Dropdown inside Product Modal
+            const catSel = document.getElementById('prodCategorySelect');
+            catSel.innerHTML = '';
+            categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.innerText = c.name;
+                if (c.id === prodState.main_product_id) opt.selected = true;
+                catSel.appendChild(opt);
+            });
+
+            document.getElementById('prodName').value = data.name || '';
+            document.getElementById('prodDesc').value = data.description || '';
+            document.getElementById('prodPosPrice').value = data.pos_value !== undefined ? parseFloat(data.pos_value).toFixed(2) : '';
+            document.getElementById('prodWebPrice').value = data.web_value !== undefined ? parseFloat(data.web_value).toFixed(2) : '';
+            document.getElementById('prodBarcode').value = data.barcode_id || '';
+
+            const btnImg = document.getElementById('btnUploadImage');
+            btnImg.disabled = prodState.product_id === 0;
+            btnImg.innerText = prodState.product_id === 0
+                ? '📷 Sla eerst op voor foto upload'
+                : '📷 Website Foto Uploaden (FTP)';
+
+            syncPricesEqualUI();
+            syncProdFlagsUI();
+            renderAllVatPills();
+            renderProdColorPalette();
+
+            document.getElementById('productModal').style.display = 'flex';
+            document.getElementById('prodName').focus();
+        };
+
+        function renderProdColorPalette() {
+            renderColorPalette('prodColorPalette', prodState.colorHex, (hex) => {
+                prodState.colorHex = hex;
+                renderProdColorPalette();
+            });
+        }
+
+        function onPosPriceInput() {
+            if (prodState.prices_equal) {
+                document.getElementById('prodWebPrice').value = document.getElementById('prodPosPrice').value;
+            }
+        }
+
+        function togglePricesEqual() {
+            prodState.prices_equal = !prodState.prices_equal;
+            if (prodState.prices_equal) {
+                document.getElementById('prodWebPrice').value = document.getElementById('prodPosPrice').value;
+            }
+            syncPricesEqualUI();
+        }
+
+        function syncPricesEqualUI() {
+            const card = document.getElementById('chkPricesEqual');
+            card.classList.toggle('active', prodState.prices_equal);
+            document.getElementById('iconPricesEqual').innerText = prodState.prices_equal ? '✓' : '☐';
+            document.getElementById('prodWebPrice').disabled = prodState.prices_equal;
+        }
+
+        function toggleProdFlag(which) {
+            if (which === 'pos') prodState.is_visible = !prodState.is_visible;
+            else if (which === 'web') prodState.visible_web = !prodState.visible_web;
+            else if (which === 'editable') prodState.value_editable = !prodState.value_editable;
+            syncProdFlagsUI();
+        }
+
+        function syncProdFlagsUI() {
+            document.getElementById('chkProdPos').classList.toggle('active', prodState.is_visible);
+            document.getElementById('iconProdPos').innerText = prodState.is_visible ? '✓' : '☐';
+
+            document.getElementById('chkProdWeb').classList.toggle('active', prodState.visible_web);
+            document.getElementById('iconProdWeb').innerText = prodState.visible_web ? '✓' : '☐';
+
+            document.getElementById('chkProdEditable').classList.toggle('active', prodState.value_editable);
+            document.getElementById('iconProdEditable').innerText = prodState.value_editable ? '✓' : '☐';
+        }
+
+        function renderAllVatPills() {
+            renderVatGroup('vatTablePills', prodState.vat_table, val => { prodState.vat_table = val; renderAllVatPills(); });
+            renderVatGroup('vatDeliveryPills', prodState.vat_delivery, val => { prodState.vat_delivery = val; renderAllVatPills(); });
+            renderVatGroup('vatTakeawayPills', prodState.vat_takeaway, val => { prodState.vat_takeaway = val; renderAllVatPills(); });
+        }
+
+        function renderVatGroup(containerId, activeVal, onClick) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = '';
+            VAT_RATES.forEach(rate => {
+                const p = document.createElement('div');
+                p.className = `vat-pill ${Number(activeVal) === rate ? 'active' : ''}`;
+                p.innerText = `${rate}%`;
+                p.onclick = () => onClick(rate);
+                el.appendChild(p);
+            });
+        }
+
+        function triggerImageUpload() {
+            if (prodState.product_id <= 0) return;
+            sendHostMessage({ action: 'upload_product_image', productId: prodState.product_id });
+        }
+
+        window.setUploadState = function(isUploading) {
+            const btn = document.getElementById('btnUploadImage');
+            btn.disabled = isUploading;
+            btn.innerText = isUploading ? '⏳ Bezig met uploaden...' : '📷 Website Foto Uploaden (FTP)';
+        };
+
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function submitProductModal() {
+            const name = document.getElementById('prodName').value.trim();
+            if (!name) {
+                showToast('Vul een productnaam in.', true);
+                return;
+            }
+
+            const posVal = document.getElementById('prodPosPrice').value.trim() || '0';
+            const webVal = prodState.prices_equal ? posVal : (document.getElementById('prodWebPrice').value.trim() || '0');
+            const chosenCatId = parseInt(document.getElementById('prodCategorySelect').value) || activeCategoryId;
+
+            sendHostMessage({
+                action: 'save_product',
+                product_id: prodState.product_id,
+                main_product_id: chosenCatId,
+                name: name,
+                description: document.getElementById('prodDesc').value.trim(),
+                pos_value: posVal,
+                web_value: webVal,
+                prices_equal: prodState.prices_equal,
+                is_visible: prodState.is_visible,
+                visible_web: prodState.visible_web,
+                value_editable: prodState.value_editable,
+                vat_percentage_table: prodState.vat_table,
+                vat_percentage: prodState.vat_delivery,
+                vat_percentage_takeaway: prodState.vat_takeaway,
+                barcode_id: document.getElementById('prodBarcode').value.trim(),
+                colorHex: prodState.colorHex
+            });
+
+            closeProductModal();
+            showToast('Product opgeslagen!', false);
+        }
+
+        // =========================================================
+        // TOAST & KEYBOARD SHORTCUTS
+        // =========================================================
+        window.showToast = function(msg, isError) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = isError ? 'toast error' : 'toast';
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2600);
+        };
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('productModal').style.display === 'flex') closeProductModal();
+                else if (document.getElementById('categoryModal').style.display === 'flex') closeCategoryModal();
+                else sendHostMessage({ action: 'close_form' });
+            }
+        });
+    </script>
+</body>
+</html>
