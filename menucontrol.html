@@ -238,14 +238,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
         .toolbar-left {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             flex: 1;
         }
 
@@ -254,13 +254,13 @@
             font-weight: 900;
             text-transform: uppercase;
             color: var(--primary-color);
-            margin-right: 6px;
+            margin-right: 4px;
             white-space: nowrap;
         }
 
         .search-input {
             flex: 1;
-            max-width: 440px;
+            max-width: 380px;
             padding: 15px 18px;
             font-size: 19px;
             font-weight: 700;
@@ -276,11 +276,12 @@
         .toolbar-right {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .toggle-pill {
-            padding: 16px 20px;
+            padding: 16px 18px;
             background-color: var(--surface-color);
             border: 2px solid var(--border-color);
             font-size: 17px;
@@ -295,8 +296,24 @@
             background-color: rgba(245, 158, 11, 0.14);
         }
 
+        .btn-bulk-price {
+            padding: 16px 22px;
+            background-color: var(--warning-color);
+            color: #111827;
+            border: none;
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-bulk-price:active { background-color: var(--warning-active); }
+        .btn-bulk-price:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
         .btn-new-product {
-            padding: 16px 26px;
+            padding: 16px 24px;
             background-color: var(--success-color);
             color: white;
             border: none;
@@ -352,6 +369,16 @@
         }
         tbody tr.inactive-row {
             opacity: 0.55;
+        }
+        tbody tr.selected-row {
+            background-color: rgba(245, 158, 11, 0.12);
+        }
+
+        .touch-chk {
+            width: 28px;
+            height: 28px;
+            accent-color: var(--warning-color);
+            cursor: pointer;
         }
 
         .prod-title-cell {
@@ -462,12 +489,12 @@
             cursor: pointer;
             text-transform: uppercase;
         }
-        .btn-edit-prod { background-color: var(--warning-color); }
+        .btn-edit-prod { background-color: var(--warning-color); color: #111827; }
         .btn-edit-prod:active { background-color: var(--warning-active); }
         .btn-copy-prod { background-color: var(--primary-color); }
         .btn-copy-prod:active { background-color: var(--primary-active); }
 
-        /* --- MODALS (CATEGORY & PRODUCT) --- */
+        /* --- MODALS (CATEGORY, PRODUCT & BULK PRICE) --- */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -613,6 +640,56 @@
             color: white;
         }
 
+        /* Mode / Target Pills in Bulk Price Modal */
+        .mode-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        .mode-pill {
+            padding: 16px 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .mode-pill:last-child { border-right: none; }
+        .mode-pill.active {
+            background-color: var(--warning-color);
+            color: #111827;
+        }
+        .mode-pill.target-active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .bulk-preview-box {
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .bulk-preview-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .bulk-preview-row:last-child { border-bottom: none; }
+
+        .preview-arrow {
+            color: var(--success-color);
+            font-weight: 900;
+        }
+
         /* VAT Quick Selector Pills */
         .vat-pills {
             display: grid;
@@ -719,6 +796,7 @@
                 </div>
                 <div class="toolbar-right">
                     <div class="toggle-pill" id="btnShowAllToggle" onclick="toggleShowAllProducts()">☐ Toon Verborgen</div>
+                    <button class="btn-bulk-price" id="btnOpenBulkPrice" disabled onclick="openBulkPriceModal()">€ Bulk Prijs (0)</button>
                     <button class="btn-new-product" onclick="requestProductModal(0)">+ Nieuw Product</button>
                 </div>
             </div>
@@ -727,6 +805,7 @@
                 <table>
                     <thead>
                         <tr>
+                            <th style="width: 52px;"><input type="checkbox" id="chkSelectAllProducts" class="touch-chk" onchange="toggleSelectAllProducts(this.checked)"></th>
                             <th style="width: 110px;">Volgorde</th>
                             <th>Product & Beschrijving</th>
                             <th style="width: 155px;">Kassa Prijs</th>
@@ -738,7 +817,7 @@
                         </tr>
                     </thead>
                     <tbody id="productsTableBody">
-                        <tr><td colspan="8" style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 800; font-size: 20px;">Selecteer een categorie...</td></tr>
+                        <tr><td colspan="9" style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 800; font-size: 20px;">Selecteer een categorie...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -885,6 +964,53 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         MODAL 3: BULK PRICE UPDATE
+         ========================================================= -->
+    <div class="modal-overlay" id="bulkPriceModal">
+        <div class="modal-card narrow">
+            <div class="modal-header">
+                <span class="modal-title">Bulk Prijsaanpassing</span>
+                <span class="modal-id-badge" id="bulkSelectedCount">0 Producten</span>
+            </div>
+            <div class="modal-body">
+
+                <div class="field-group">
+                    <label class="field-label">Welke prijzen aanpassen?</label>
+                    <div class="mode-pills">
+                        <div class="mode-pill target-active" id="target_both" onclick="setBulkTarget('both')">Kassa + Web</div>
+                        <div class="mode-pill" id="target_pos" onclick="setBulkTarget('pos')">Enkel Kassa</div>
+                        <div class="mode-pill" id="target_web" onclick="setBulkTarget('web')">Enkel Web</div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Type aanpassing</label>
+                    <div class="mode-pills">
+                        <div class="mode-pill active" id="mode_percent" onclick="setBulkMode('percent')">Percentage (%)</div>
+                        <div class="mode-pill" id="mode_delta" onclick="setBulkMode('delta')">Bedrag (+ / - €)</div>
+                        <div class="mode-pill" id="mode_fixed" onclick="setBulkMode('fixed')">Vaste Prijs (= €)</div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" id="lblBulkValue">Aanpassing (%)</label>
+                    <input type="number" step="0.1" id="txtBulkValue" class="field-input" placeholder="bv. 10 of -5" oninput="renderBulkPreview()">
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Voorbeeld (Oud ➔ Nieuw)</label>
+                    <div class="bulk-preview-box" id="bulkPreviewList"></div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeBulkPriceModal()">Annuleren</button>
+                <button class="btn-modal btn-modal-save" onclick="submitBulkPriceModal()">Prijzen Toepassen</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -898,6 +1024,11 @@
         let activeCategoryId = 0;
         let products = [];
         let showAllProducts = false;
+        let selectedProductIds = new Set();
+
+        // Bulk Price Modal State
+        let bulkTarget = 'both'; // 'both' | 'pos' | 'web'
+        let bulkMode = 'percent'; // 'percent' | 'delta' | 'fixed'
 
         let catState = {
             id: 0,
@@ -968,6 +1099,7 @@
 
                 div.onclick = () => {
                     activeCategoryId = cat.id;
+                    selectedProductIds.clear();
                     document.getElementById('txtSearchProducts').value = '';
                     window.renderCategories({ activeCategoryId, categories });
                     sendHostMessage({ action: 'select_category', mainProductId: cat.id, showAll: showAllProducts });
@@ -997,17 +1129,52 @@
         }
 
         // =========================================================
-        // PRODUCTS TABLE
+        // PRODUCTS TABLE & SELECTION
         // =========================================================
         window.renderProducts = function(prodList) {
             products = prodList || [];
+            const validIds = new Set(products.map(p => p.product_id));
+            selectedProductIds.forEach(id => {
+                if (!validIds.has(id)) selectedProductIds.delete(id);
+            });
             drawProductsTable();
             updateHeaderStats();
+            updateBulkButtonUI();
         };
 
         function updateHeaderStats() {
             document.getElementById('lblMenuStats').innerText =
                 `${categories.length} Categorieën • ${products.length} Producten`;
+        }
+
+        function updateBulkButtonUI() {
+            const btn = document.getElementById('btnOpenBulkPrice');
+            const count = selectedProductIds.size;
+            btn.disabled = count === 0;
+            btn.innerText = `€ Bulk Prijs (${count})`;
+        }
+
+        function toggleProductSelection(productId, checked) {
+            if (checked) selectedProductIds.add(productId);
+            else selectedProductIds.delete(productId);
+            drawProductsTable();
+            updateBulkButtonUI();
+        }
+
+        function toggleSelectAllProducts(checked) {
+            const q = document.getElementById('txtSearchProducts').value.trim().toLowerCase();
+            const visibleList = products.filter(p => {
+                if (!q) return true;
+                return `${p.name} ${p.description} ${p.pos_value.toFixed(2)}`.toLowerCase().includes(q);
+            });
+
+            if (checked) {
+                visibleList.forEach(p => selectedProductIds.add(p.product_id));
+            } else {
+                visibleList.forEach(p => selectedProductIds.delete(p.product_id));
+            }
+            drawProductsTable();
+            updateBulkButtonUI();
         }
 
         function toggleShowAllProducts() {
@@ -1028,8 +1195,11 @@
                 return `${p.name} ${p.description} ${p.pos_value.toFixed(2)}`.toLowerCase().includes(q);
             });
 
+            const chkAll = document.getElementById('chkSelectAllProducts');
+            chkAll.checked = filtered.length > 0 && filtered.every(p => selectedProductIds.has(p.product_id));
+
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 800; font-size: 20px;">Geen producten gevonden in deze categorie.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 800; font-size: 20px;">Geen producten gevonden in deze categorie.</td></tr>';
                 return;
             }
 
@@ -1037,13 +1207,19 @@
 
             filtered.forEach((p, idx) => {
                 const tr = document.createElement('tr');
-                if (!p.is_visible && !p.visible_web) tr.className = 'inactive-row';
+                const isSelected = selectedProductIds.has(p.product_id);
+                if (!p.is_visible && !p.visible_web) tr.classList.add('inactive-row');
+                if (isSelected) tr.classList.add('selected-row');
 
                 const barColor = p.colorHex || 'var(--primary-color)';
 
                 tr.ondblclick = () => requestProductModal(p.product_id);
 
                 tr.innerHTML = `
+                    <td onclick="event.stopPropagation()">
+                        <input type="checkbox" class="touch-chk" ${isSelected ? 'checked' : ''}
+                            onchange="toggleProductSelection(${p.product_id}, this.checked)">
+                    </td>
                     <td>
                         <div style="display: flex; gap: 6px;">
                             <button class="btn-icon" ${isSearchActive || idx === 0 ? 'disabled' : ''} onclick="moveProduct(${idx}, -1)">▲</button>
@@ -1137,6 +1313,158 @@
                 field: field,
                 value: nextVal
             });
+        }
+
+        // =========================================================
+        // BULK PRICE MODAL LOGIC
+        // =========================================================
+        function openBulkPriceModal() {
+            if (selectedProductIds.size === 0) return;
+            bulkTarget = 'both';
+            bulkMode = 'percent';
+            document.getElementById('txtBulkValue').value = '';
+            document.getElementById('bulkSelectedCount').innerText = `${selectedProductIds.size} Producten`;
+            syncBulkPillsUI();
+            renderBulkPreview();
+            document.getElementById('bulkPriceModal').style.display = 'flex';
+            document.getElementById('txtBulkValue').focus();
+        }
+
+        function closeBulkPriceModal() {
+            document.getElementById('bulkPriceModal').style.display = 'none';
+        }
+
+        function setBulkTarget(target) {
+            bulkTarget = target;
+            syncBulkPillsUI();
+            renderBulkPreview();
+        }
+
+        function setBulkMode(mode) {
+            bulkMode = mode;
+            syncBulkPillsUI();
+            renderBulkPreview();
+        }
+
+        function syncBulkPillsUI() {
+            ['both', 'pos', 'web'].forEach(t => {
+                document.getElementById('target_' + t).classList.toggle('target-active', bulkTarget === t);
+            });
+            ['percent', 'delta', 'fixed'].forEach(m => {
+                document.getElementById('mode_' + m).classList.toggle('active', bulkMode === m);
+            });
+
+            const lbl = document.getElementById('lblBulkValue');
+            const inp = document.getElementById('txtBulkValue');
+            if (bulkMode === 'percent') {
+                lbl.innerText = 'Aanpassing (%) — bv. 10 of -10';
+                inp.placeholder = 'bv. 10';
+            } else if (bulkMode === 'delta') {
+                lbl.innerText = 'Aanpassing (€) — bv. 0.50 of -0.50';
+                inp.placeholder = 'bv. 0.50';
+            } else {
+                lbl.innerText = 'Nieuwe vaste prijs (€)';
+                inp.placeholder = 'bv. 9.00';
+            }
+        }
+
+        function computeSingleBulkPrice(currentPrice, rawInput) {
+            const val = parseFloat(rawInput);
+            if (isNaN(val)) return currentPrice;
+
+            let next = currentPrice;
+            if (bulkMode === 'percent') {
+                next = currentPrice * (1 + (val / 100));
+            } else if (bulkMode === 'delta') {
+                next = currentPrice + val;
+            } else if (bulkMode === 'fixed') {
+                next = val;
+            }
+            return Math.max(0, next);
+        }
+
+        function buildBulkUpdatesList() {
+            const rawVal = document.getElementById('txtBulkValue').value.trim();
+            const selectedItems = products.filter(p => selectedProductIds.has(p.product_id));
+
+            return selectedItems.map(p => {
+                const newPos = (bulkTarget === 'both' || bulkTarget === 'pos')
+                    ? computeSingleBulkPrice(p.pos_value, rawVal)
+                    : p.pos_value;
+                const newWeb = (bulkTarget === 'both' || bulkTarget === 'web')
+                    ? computeSingleBulkPrice(p.web_value, rawVal)
+                    : p.web_value;
+
+                return {
+                    product_id: p.product_id,
+                    name: p.name,
+                    oldPos: p.pos_value,
+                    oldWeb: p.web_value,
+                    pos_value: newPos.toFixed(2),
+                    web_value: newWeb.toFixed(2)
+                };
+            });
+        }
+
+        function renderBulkPreview() {
+            const box = document.getElementById('bulkPreviewList');
+            const rawVal = document.getElementById('txtBulkValue').value.trim();
+            const items = buildBulkUpdatesList();
+            box.innerHTML = '';
+
+            if (items.length === 0) return;
+
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'bulk-preview-row';
+
+                let oldText = '';
+                let newText = '';
+
+                if (bulkTarget === 'pos') {
+                    oldText = `Kassa € ${item.oldPos.toFixed(2)}`;
+                    newText = `Kassa € ${item.pos_value}`;
+                } else if (bulkTarget === 'web') {
+                    oldText = `Web € ${item.oldWeb.toFixed(2)}`;
+                    newText = `Web € ${item.web_value}`;
+                } else {
+                    oldText = `€ ${item.oldPos.toFixed(2)} / € ${item.oldWeb.toFixed(2)}`;
+                    newText = `€ ${item.pos_value} / € ${item.web_value}`;
+                }
+
+                row.innerHTML = `
+                    <span>${item.name}</span>
+                    <span>
+                        <span style="color: var(--text-muted);">${rawVal ? oldText : oldText}</span>
+                        <span class="preview-arrow"> ➔ ${newText}</span>
+                    </span>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function submitBulkPriceModal() {
+            const rawVal = document.getElementById('txtBulkValue').value.trim();
+            const numVal = parseFloat(rawVal);
+            if (!rawVal || isNaN(numVal)) {
+                showToast('Vul een geldige waarde in.', true);
+                return;
+            }
+
+            const updates = buildBulkUpdatesList().map(u => ({
+                product_id: u.product_id,
+                pos_value: u.pos_value,
+                web_value: u.web_value
+            }));
+
+            sendHostMessage({
+                action: 'bulk_update_prices',
+                updates: updates
+            });
+
+            selectedProductIds.clear();
+            closeBulkPriceModal();
+            showToast(`${updates.length} productprijzen bijgewerkt!`, false);
         }
 
         // =========================================================
@@ -1436,7 +1764,8 @@
 
         window.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
-                if (document.getElementById('productModal').style.display === 'flex') closeProductModal();
+                if (document.getElementById('bulkPriceModal').style.display === 'flex') closeBulkPriceModal();
+                else if (document.getElementById('productModal').style.display === 'flex') closeProductModal();
                 else if (document.getElementById('categoryModal').style.display === 'flex') closeCategoryModal();
                 else sendHostMessage({ action: 'close_form' });
             }
