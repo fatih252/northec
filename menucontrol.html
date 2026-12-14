@@ -985,10 +985,14 @@
         function moveCategory(index, direction) {
             const targetIndex = index + direction;
             if (targetIndex < 0 || targetIndex >= categories.length) return;
+
+            const reordered = [...categories];
+            const [moved] = reordered.splice(index, 1);
+            reordered.splice(targetIndex, 0, moved);
+
             sendHostMessage({
-                action: 'swap_category_sort',
-                currentId: categories[index].id,
-                targetId: categories[targetIndex].id
+                action: 'reorder_categories',
+                orderedIds: reordered.map(c => c.id)
             });
         }
 
@@ -1098,10 +1102,15 @@
         function moveProduct(index, direction) {
             const targetIndex = index + direction;
             if (targetIndex < 0 || targetIndex >= products.length) return;
+
+            const reordered = [...products];
+            const [moved] = reordered.splice(index, 1);
+            reordered.splice(targetIndex, 0, moved);
+
             sendHostMessage({
-                action: 'swap_product_sort',
-                currentId: products[index].product_id,
-                targetId: products[targetIndex].product_id
+                action: 'reorder_products',
+                mainProductId: activeCategoryId,
+                orderedIds: reordered.map(p => p.product_id)
             });
         }
 
