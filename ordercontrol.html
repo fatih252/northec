@@ -293,6 +293,947 @@
             cursor: pointer;
             text-transform: uppercase;
         }
+        .btn-reset-filter:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* --- DATA TABLE --- */
+        .table-zone {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            margin-top: 12px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 5;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        th:hover { color: var(--text-main); }
+
+        td {
+            padding: 13px 12px;
+            font-size: 15px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tbody tr { cursor: pointer; }
+        tbody tr:hover { background-color: rgba(255, 255, 255, 0.04); }
+        tbody tr.selected-row { background-color: rgba(59, 130, 246, 0.22); }
+
+        .chk-cell {
+            width: 44px;
+            text-align: center;
+        }
+
+        input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .price-col {
+            font-weight: 900;
+            color: var(--success-color);
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        .badge-web { border-color: var(--purple-color); color: #C4B5FD; }
+        .badge-pos { border-color: var(--primary-color); color: #93C5FD; }
+
+        .btn-detail {
+            padding: 8px 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-detail:active { background-color: var(--primary-active); }
+
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            gap: 12px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            background-color: var(--success-color);
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="title-group">
+            <div class="top-title">Bestellingen</div>
+
+            <div class="date-controls">
+                <label>Van</label>
+                <input type="date" id="dtStart" class="date-input" onchange="onManualDateChange()">
+                <label>Tot</label>
+                <input type="date" id="dtEnd" class="date-input" onchange="onManualDateChange()">
+            </div>
+
+            <div class="preset-group">
+                <button class="btn-preset" id="btnToday" onclick="setDatePreset('today')">Vandaag</button>
+                <button class="btn-preset" id="btnWeek" onclick="setDatePreset('week')">Deze Week</button>
+                <button class="btn-preset" id="btnMonth" onclick="setDatePreset('month')">Deze Maand</button>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="btn-top btn-stats-toggle active" id="btnToggleStats" onclick="toggleStatsPanel()">📊 Statistieken</button>
+            <button class="btn-top btn-export" onclick="exportVisible()">⬇ Exporteer Excel</button>
+            <button class="btn-top btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ Sluiten</button>
+        </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-strip">
+        <div class="kpi-card revenue">
+            <div class="kpi-label">Totale Omzet (incl. BTW)</div>
+            <div class="kpi-value" id="kpiRevenue">€ 0.00</div>
+            <div class="kpi-sub" id="kpiPeriod">Periode: -</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Aantal Bestellingen</div>
+            <div class="kpi-value" id="kpiCount">0</div>
+            <div class="kpi-sub" id="kpiFilteredNote">Alle geladen orders</div>
+        </div>
+        <div class="kpi-card channel">
+            <div class="kpi-label">Online vs. Kassa</div>
+            <div class="kpi-value" id="kpiChannelSplit">0% / 0%</div>
+            <div class="kpi-sub" id="kpiChannelCounts">0 Online • 0 Kassa</div>
+        </div>
+    </div>
+
+    <!-- COLLAPSIBLE STATISTICS BREAKDOWN -->
+    <div class="stats-panel visible" id="statsPanel">
+        <div class="stat-box">
+            <div class="stat-box-title">Per Type (Omzet)</div>
+            <div id="statTypeBars"></div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-title">Per Betaalmethode</div>
+            <div id="statPaymentBars"></div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-title">Per Kanaal</div>
+            <div id="statKanaalBars"></div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-title">Piekuren (Top 4 Uren)</div>
+            <div id="statHourBars"></div>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <input type="text" id="txtSearch" class="search-input" placeholder="Zoek op straat, gemeente, koerier, bedrag..." oninput="debouncedApplyFilters()">
+        <select id="selType" class="filter-select" onchange="applyFilters()">
+            <option value="">Alle Types</option>
+        </select>
+        <select id="selPayment" class="filter-select" onchange="applyFilters()">
+            <option value="">Alle Betaalmethodes</option>
+        </select>
+        <select id="selKanaal" class="filter-select" onchange="applyFilters()">
+            <option value="">Alle Kanalen</option>
+        </select>
+        <button class="btn-reset-filter" onclick="resetFilters()">Reset</button>
+    </div>
+
+    <!-- ORDERS GRID -->
+    <div class="table-zone">
+        <table>
+            <thead>
+                <tr>
+                    <th class="chk-cell"><input type="checkbox" id="chkAll" onclick="toggleSelectAll(this.checked)"></th>
+                    <th onclick="sortBy('order_timestamp')">Datum ⬍</th>
+                    <th onclick="sortBy('tot_price')">Totaal ⬍</th>
+                    <th onclick="sortBy('order_state_name')">Type ⬍</th>
+                    <th onclick="sortBy('payment_method')">Betaling ⬍</th>
+                    <th onclick="sortBy('kanaal')">Kanaal ⬍</th>
+                    <th onclick="sortBy('street')">Straat ⬍</th>
+                    <th onclick="sortBy('city')">Gemeente ⬍</th>
+                    <th onclick="sortBy('couriername')">Koerier ⬍</th>
+                    <th onclick="sortBy('paymentMethodName')">Betaalmethode ⬍</th>
+                    <th style="text-align: right;">Detail</th>
+                </tr>
+            </thead>
+            <tbody id="ordersBody">
+                <tr><td colspan="11" style="text-align: center; padding: 30px; color: var(--text-muted);">Gegevens laden...</td></tr>
+            </tbody>
+        </table>
+
+        <div class="pagination-bar" id="paginationBar">
+            <span class="pagination-info" id="lblPageInfo"></span>
+            <div class="pagination-buttons">
+                <button type="button" class="btn-reset-filter" id="btnPrevPage" onclick="changePage(-1)">◀ Vorige</button>
+                <button type="button" class="btn-reset-filter" id="btnNextPage" onclick="changePage(1)">Volgende ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const PAGE_SIZE = 100;
+
+        let allOrders = [];
+        let filteredOrders = [];
+        let selectedIds = new Set();
+        let currentSortField = 'order_timestamp';
+        let currentSortAsc = false;
+        let currentPage = 1;
+        let searchDebounceTimer = null;
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('DOMContentLoaded', () => {
+            sendHostMessage({ action: 'ui_ready' });
+        });
+
+        function sendHostMessage(payload) {
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(payload);
+            }
+        }
+
+        function normalizeKanaal(raw) {
+            if (!raw) return 'Kassa';
+            const lower = raw.toString().trim().toLowerCase();
+            if (lower === 'mobile' || lower === 'desktop') return 'Website';
+            return raw.toString().trim();
+        }
+
+        function formatLocalDate(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getPresetDates(preset) {
+            const now = new Date();
+            if (preset === 'today') {
+                const today = formatLocalDate(now);
+                return { start: today, end: today };
+            }
+            if (preset === 'week') {
+                const dayOfWeek = now.getDay(); // 0 = Sun, 1 = Mon
+                const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+                const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+                const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+                return { start: formatLocalDate(monday), end: formatLocalDate(sunday) };
+            }
+            if (preset === 'month') {
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                return { start: formatLocalDate(firstDay), end: formatLocalDate(lastDay) };
+            }
+            return null;
+        }
+
+        function updatePresetHighlight(startStr, endStr) {
+            const t = getPresetDates('today');
+            const w = getPresetDates('week');
+            const m = getPresetDates('month');
+
+            document.getElementById('btnToday').classList.toggle('active', startStr === t.start && endStr === t.end);
+            document.getElementById('btnWeek').classList.toggle('active', startStr === w.start && endStr === w.end);
+            document.getElementById('btnMonth').classList.toggle('active', startStr === m.start && endStr === m.end);
+        }
+
+        function setDatePreset(preset) {
+            const range = getPresetDates(preset);
+            if (!range) return;
+            document.getElementById('dtStart').value = range.start;
+            document.getElementById('dtEnd').value = range.end;
+            updatePresetHighlight(range.start, range.end);
+            applyDateRange();
+        }
+
+        function onManualDateChange() {
+            const s = document.getElementById('dtStart').value;
+            const e = document.getElementById('dtEnd').value;
+            updatePresetHighlight(s, e);
+            applyDateRange();
+        }
+
+        function applyDateRange() {
+            const s = document.getElementById('dtStart').value;
+            const e = document.getElementById('dtEnd').value;
+            if (!s || !e) return;
+            sendHostMessage({ action: 'change_dates', startDate: s, endDate: e });
+        }
+
+        window.renderOrderData = function(payload) {
+            document.getElementById('dtStart').value = payload.startDate;
+            document.getElementById('dtEnd').value = payload.endDate;
+            updatePresetHighlight(payload.startDate, payload.endDate);
+
+            allOrders = (payload.orders || []).map(o => ({
+                ...o,
+                kanaal: normalizeKanaal(o.kanaal ?? o.via)
+            }));
+
+            selectedIds.clear();
+            currentPage = 1;
+            document.getElementById('chkAll').checked = false;
+
+            populateDropdowns();
+            applyFilters();
+        };
+
+        function populateDropdowns() {
+            fillSelect('selType', 'Alle Types', [...new Set(allOrders.map(o => o.order_state_name))]);
+            fillSelect('selPayment', 'Alle Betaalmethodes', [...new Set(allOrders.map(o => o.paymentMethodName))]);
+            fillSelect('selKanaal', 'Alle Kanalen', [...new Set(allOrders.map(o => o.kanaal))]);
+        }
+
+        function fillSelect(id, defaultLabel, values) {
+            const sel = document.getElementById(id);
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">${defaultLabel}</option>`;
+            values.sort().forEach(v => {
+                if (!v) return;
+                const opt = document.createElement('option');
+                opt.value = v;
+                opt.innerText = v;
+                sel.appendChild(opt);
+            });
+            if (values.includes(prev)) sel.value = prev;
+        }
+
+        function debouncedApplyFilters() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                currentPage = 1;
+                applyFilters();
+            }, 150);
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('txtSearch').value.trim().toLowerCase();
+            const typeFilter = document.getElementById('selType').value;
+            const payFilter = document.getElementById('selPayment').value;
+            const kanaalFilter = document.getElementById('selKanaal').value;
+
+            filteredOrders = allOrders.filter(o => {
+                if (typeFilter && o.order_state_name !== typeFilter) return false;
+                if (payFilter && o.paymentMethodName !== payFilter) return false;
+                if (kanaalFilter && o.kanaal !== kanaalFilter) return false;
+
+                if (q) {
+                    const hay = `${o.order_date} ${o.tot_price.toFixed(2)} ${o.street} ${o.city} ${o.couriername} ${o.payment_method} ${o.kanaal}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            currentPage = 1;
+            sortFilteredList();
+            renderTable();
+            updateStatistics();
+        }
+
+        function resetFilters() {
+            clearTimeout(searchDebounceTimer);
+            document.getElementById('txtSearch').value = '';
+            document.getElementById('selType').value = '';
+            document.getElementById('selPayment').value = '';
+            document.getElementById('selKanaal').value = '';
+            applyFilters();
+        }
+
+        function sortBy(field) {
+            if (currentSortField === field) {
+                currentSortAsc = !currentSortAsc;
+            } else {
+                currentSortField = field;
+                currentSortAsc = true;
+            }
+            currentPage = 1;
+            sortFilteredList();
+            renderTable();
+        }
+
+        function sortFilteredList() {
+            filteredOrders.sort((a, b) => {
+                let vA = a[currentSortField];
+                let vB = b[currentSortField];
+                if (typeof vA === 'string') vA = vA.toLowerCase();
+                if (typeof vB === 'string') vB = vB.toLowerCase();
+                if (vA < vB) return currentSortAsc ? -1 : 1;
+                if (vA > vB) return currentSortAsc ? 1 : -1;
+                return 0;
+            });
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+            currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+            renderTable();
+        }
+
+        function renderPaginationBar(totalCount) {
+            const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+            const startIdx = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+            const endIdx = Math.min(totalCount, currentPage * PAGE_SIZE);
+
+            document.getElementById('lblPageInfo').innerText = totalCount === 0
+                ? '0 resultaten'
+                : `Toon ${startIdx}-${endIdx} van ${totalCount} (Pagina ${currentPage} / ${totalPages})`;
+
+            document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+            document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('ordersBody');
+            tbody.innerHTML = '';
+
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 35px; color: var(--text-muted);">Geen bestellingen gevonden voor deze selectie.</td></tr>';
+                renderPaginationBar(0);
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = filteredOrders.slice(startIdx, startIdx + PAGE_SIZE);
+
+            pageItems.forEach(o => {
+                const tr = document.createElement('tr');
+                const isSelected = selectedIds.has(o.order_id);
+                if (isSelected) tr.className = 'selected-row';
+
+                tr.ondblclick = () => openOrder(o.order_id);
+
+                tr.innerHTML = `
+                    <td class="chk-cell" onclick="event.stopPropagation()">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleRow('${o.order_id}', this.checked)">
+                    </td>
+                    <td>${o.order_date}</td>
+                    <td class="price-col">€ ${o.tot_price.toFixed(2)}</td>
+                    <td>${o.order_state_name}</td>
+                    <td>${o.payment_method}</td>
+                    <td><span class="badge ${o.is_web ? 'badge-web' : 'badge-pos'}">${o.kanaal}</span></td>
+                    <td>${o.street}</td>
+                    <td>${o.city}</td>
+                    <td>${o.couriername || '-'}</td>
+                    <td>${o.paymentMethodName}</td>
+                    <td style="text-align: right;" onclick="event.stopPropagation()">
+                        <button class="btn-detail" onclick="openOrder('${o.order_id}')">Open</button>
+                    </td>
+                `;
+
+                tr.onclick = () => {
+                    const nextState = !selectedIds.has(o.order_id);
+                    toggleRow(o.order_id, nextState);
+                };
+
+                tbody.appendChild(tr);
+            });
+
+            renderPaginationBar(filteredOrders.length);
+        }
+
+        // --- LIVE ANALYTICS ENGINE ---
+        function updateStatistics() {
+            const count = filteredOrders.length;
+            const totalRev = filteredOrders.reduce((acc, o) => acc + o.tot_price, 0);
+
+            const webCount = filteredOrders.filter(o => o.is_web).length;
+            const posCount = count - webCount;
+            const webPct = count > 0 ? Math.round((webCount / count) * 100) : 0;
+            const posPct = count > 0 ? (100 - webPct) : 0;
+
+            const sDate = document.getElementById('dtStart').value;
+            const eDate = document.getElementById('dtEnd').value;
+
+            document.getElementById('kpiRevenue').innerText = `€ ${totalRev.toFixed(2)}`;
+            document.getElementById('kpiPeriod').innerText = `${sDate} t/m ${eDate}`;
+            document.getElementById('kpiCount').innerText = count.toString();
+            document.getElementById('kpiFilteredNote').innerText = count === allOrders.length
+                ? 'Alle geladen orders'
+                : `Gefilterd uit ${allOrders.length} orders`;
+            document.getElementById('kpiChannelSplit').innerText = `${webPct}% / ${posPct}%`;
+            document.getElementById('kpiChannelCounts').innerText = `${webCount} Online • ${posCount} Kassa`;
+
+            // Breakdown 1: By Order Type (Revenue)
+            renderBreakdownBars('statTypeBars', groupSum(filteredOrders, 'order_state_name', true), totalRev, '€ ', 'green');
+
+            // Breakdown 2: By Payment Method (Revenue)
+            renderBreakdownBars('statPaymentBars', groupSum(filteredOrders, 'paymentMethodName', true), totalRev, '€ ', '');
+
+            // Breakdown 3: By Kanaal (Count)
+            renderBreakdownBars('statKanaalBars', groupSum(filteredOrders, 'kanaal', false), count, '', 'purple');
+
+            // Breakdown 4: Peak Hours (Count)
+            const hourGroups = {};
+            filteredOrders.forEach(o => {
+                const label = `${String(o.hour).padStart(2, '0')}:00 - ${String(o.hour).padStart(2, '0')}:59`;
+                hourGroups[label] = (hourGroups[label] || 0) + 1;
+            });
+            const topHours = Object.entries(hourGroups)
+                .map(([key, val]) => ({ key, val }))
+                .sort((a, b) => b.val - a.val)
+                .slice(0, 4);
+            renderBreakdownBars('statHourBars', topHours, count, '', 'orange');
+        }
+
+        function groupSum(list, prop, sumRevenue) {
+            const map = {};
+            list.forEach(o => {
+                const k = o[prop] || 'Onbekend';
+                map[k] = (map[k] || 0) + (sumRevenue ? o.tot_price : 1);
+            });
+            return Object.entries(map)
+                .map(([key, val]) => ({ key, val }))
+                .sort((a, b) => b.val - a.val)
+                .slice(0, 4);
+        }
+
+        function renderBreakdownBars(containerId, items, totalBase, prefix, colorClass) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = '';
+            if (items.length === 0 || totalBase <= 0) {
+                el.innerHTML = '<div style="font-size: 13px; color: var(--text-muted);">Geen data</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const pct = Math.min(100, Math.round((item.val / totalBase) * 100));
+                const formattedVal = prefix ? `${prefix}${item.val.toFixed(2)}` : `${item.val} (${pct}%)`;
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                row.innerHTML = `
+                    <div class="bar-labels">
+                        <span>${item.key}</span>
+                        <span>${formattedVal}</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill ${colorClass}" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                el.appendChild(row);
+            });
+        }
+
+        // --- SELECTION & ACTIONS ---
+        function toggleRow(orderId, checked) {
+            if (checked) selectedIds.add(orderId);
+            else selectedIds.delete(orderId);
+            renderTable();
+        }
+
+        function toggleSelectAll(checked) {
+            if (checked) {
+                filteredOrders.forEach(o => selectedIds.add(o.order_id));
+            } else {
+                filteredOrders.forEach(o => selectedIds.delete(o.order_id));
+            }
+            renderTable();
+        }
+
+        function toggleStatsPanel() {
+            const panel = document.getElementById('statsPanel');
+            const btn = document.getElementById('btnToggleStats');
+            panel.classList.toggle('visible');
+            btn.classList.toggle('active');
+        }
+
+        function openOrder(orderId) {
+            sendHostMessage({ action: 'open_order', orderId: orderId });
+        }
+
+        function exportVisible() {
+            const ids = filteredOrders.map(o => o.order_id);
+            sendHostMessage({ action: 'export_excel', orderIds: ids });
+        }
+
+        window.showToast = function(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        };
+
+        // Ctrl+F7 bulk delete & Escape close
+        window.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'F7') {
+                e.preventDefault();
+                if (selectedIds.size > 0) {
+                    sendHostMessage({
+                        action: 'delete_selected',
+                        orderIds: Array.from(selectedIds)
+                    });
+                }
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                sendHostMessage({ action: 'close_form' });
+            }
+        });
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Northec POS - Bestellingen & Statistieken</title>
+    <style>
+        :root {
+            --bg-color: #111827;
+            --surface-color: #1F2937;
+            --surface-alt: #18202F;
+            --primary-color: #3B82F6;
+            --primary-active: #2563EB;
+            --success-color: #10B981;
+            --success-active: #059669;
+            --warning-color: #F59E0B;
+            --purple-color: #8B5CF6;
+            --danger-color: #EF4444;
+            --danger-active: #DC2626;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            border-radius: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- TOP HEADER --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .top-title {
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .date-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--bg-color);
+            padding: 6px 10px;
+            border: 2px solid var(--border-color);
+        }
+
+        .date-controls label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .date-input {
+            background-color: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+            color-scheme: dark;
+            cursor: pointer;
+        }
+        .date-input:focus { border-color: var(--primary-color); }
+
+        .preset-group {
+            display: flex;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+
+        .btn-preset {
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            background-color: transparent;
+            border: none;
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-preset:last-child { border-right: none; }
+        .btn-preset:active,
+        .btn-preset.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-top {
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-stats-toggle { background-color: var(--purple-color); }
+        .btn-stats-toggle.active { outline: 3px solid white; }
+
+        .btn-export { background-color: var(--success-color); }
+        .btn-export:active { background-color: var(--success-active); }
+
+        .btn-close { background-color: var(--danger-color); }
+        .btn-close:active { background-color: var(--danger-active); }
+
+        /* --- KPI SUMMARY CARDS (3 COLUMNS) --- */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 12px 20px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .kpi-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-left: 6px solid var(--primary-color);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .kpi-card.revenue { border-left-color: var(--success-color); }
+        .kpi-card.channel { border-left-color: var(--purple-color); }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .kpi-sub {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* --- EXPANDABLE ANALYTICS / STATISTICS PANEL --- */
+        .stats-panel {
+            display: none;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 15px 20px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .stats-panel.visible {
+            display: grid;
+        }
+
+        .stat-box {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            padding: 12px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-box-title {
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-color);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+        .bar-fill.green { background-color: var(--success-color); }
+        .bar-fill.orange { background-color: var(--warning-color); }
+        .bar-fill.purple { background-color: var(--purple-color); }
+
+        /* --- FILTER BAR --- */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            padding: 12px 20px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 2;
+            padding: 12px 14px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .search-input:focus { border-color: var(--primary-color); }
+
+        .filter-select {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+        }
+
+        .btn-reset-filter {
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 800;
+            background-color: var(--border-color);
+            color: var(--text-main);
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
 
         /* --- DATA TABLE --- */
         .table-zone {
