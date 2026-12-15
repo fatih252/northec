@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Northec POS - Extra's & Menu Koppeling</title>
+    <style>
+        :root {
+            --bg-color: #111827;
+            --surface-color: #1F2937;
+            --surface-alt: #18202F;
+            --primary-color: #3B82F6;
+            --primary-active: #2563EB;
+            --success-color: #10B981;
+            --success-active: #059669;
+            --warning-color: #F59E0B;
+            --warning-active: #D97706;
+            --purple-color: #8B5CF6;
+            --danger-color: #EF4444;
+            --danger-active: #DC2626;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            border-radius: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            font-size: 17px;
+        }
+
+        /* --- TOP HEADER & MAIN MODE TABS --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 22px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+            gap: 16px;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .main-tabs {
+            display: flex;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+
+        .main-tab {
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            border-right: 2px solid var(--border-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .main-tab:last-child { border-right: none; }
+        .main-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-close {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .btn-close:active { background-color: var(--danger-active); }
+
+        /* --- VIEWS --- */
+        .view-pane {
+            flex: 1;
+            display: none;
+            overflow: hidden;
+        }
+        .view-pane.active {
+            display: flex;
+        }
+
+        /* --- SHARED INPUTS & BUTTONS --- */
+        .text-input {
+            padding: 13px 16px;
+            font-size: 17px;
+            font-weight: 700;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .text-input:focus { border-color: var(--primary-color); }
+
+        .touch-chk {
+            width: 25px;
+            height: 25px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .touch-chk.warn { accent-color: var(--warning-color); }
+
+        .btn-icon {
+            width: 42px;
+            height: 42px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-icon:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-icon:active:not(:disabled) { background-color: var(--primary-color); color: white; }
+
+        .btn-action {
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:active { background-color: var(--primary-active); }
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:active { background-color: var(--success-active); }
+        .btn-warning { background-color: var(--warning-color); color: #111827; }
+        .btn-warning:active { background-color: var(--warning-active); }
+        .btn-purple { background-color: var(--purple-color); }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-danger:active { background-color: var(--danger-active); }
+        .btn-action:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* =========================================================
+           TAB 1: EXTRA TYPES & EXTRA ITEMS BUILDER
+           ========================================================= */
+        .types-sidebar {
+            width: 430px;
+            background-color: var(--surface-color);
+            border-right: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 18px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header-title {
+            font-size: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .scroll-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .type-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 2px solid var(--border-color);
+            border-left: 7px solid transparent;
+            cursor: pointer;
+            gap: 10px;
+        }
+        .type-row:hover { background-color: rgba(255,255,255,0.03); }
+        .type-row.active {
+            background-color: var(--bg-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .type-info {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .type-name {
+            font-size: 19px;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .mini-badge {
+            padding: 2px 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .mini-badge.ctrl { border-color: var(--purple-color); color: #C4B5FD; }
+        .mini-badge.on { border-color: var(--success-color); color: var(--success-color); }
+
+        .items-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        /* Type Settings Editor Card */
+        .type-settings-bar {
+            padding: 16px 22px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .type-settings-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1.6fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field-lbl {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .seg-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        .seg-btn {
+            padding: 13px 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .seg-btn:last-child { border-right: none; }
+        .seg-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .vis-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .vis-btn {
+            padding: 13px 10px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-align: center;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .vis-btn.active {
+            border-color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.16);
+            color: white;
+        }
+
+        /* Quick Add & Items Grid */
+        .items-toolbar {
+            padding: 14px 22px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .items-grid-wrap {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 22px;
+        }
+
+        .extras-chip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 12px;
+        }
+
+        .extra-item-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .extra-item-card.selected {
+            border-color: var(--warning-color);
+            background-color: rgba(245, 158, 11, 0.12);
+        }
+
+        .extra-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .extra-card-name {
+            font-size: 18px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* =========================================================
+           TAB 2: 3-COLUMN MENU ASSIGNMENT & BULK MANAGEMENT
+           ========================================================= */
+        /* Column 1: Menu Tree */
+        .tree-col {
+            width: 370px;
+            background-color: var(--surface-color);
+            border-right: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tree-filter-bar {
+            padding: 12px 14px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bulk-target-banner {
+            padding: 10px 14px;
+            background-color: rgba(245, 158, 11, 0.18);
+            border-bottom: 2px solid var(--warning-color);
+            color: #FCD34D;
+            font-size: 14px;
+            font-weight: 900;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tree-cat-block {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tree-cat-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 12px;
+            gap: 10px;
+            cursor: pointer;
+            background-color: var(--surface-color);
+            border-left: 6px solid transparent;
+        }
+        .tree-cat-row:hover { background-color: rgba(255,255,255,0.04); }
+        .tree-cat-row.active-target {
+            background-color: var(--bg-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .btn-expand {
+            width: 34px;
+            height: 34px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tree-cat-title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tree-prod-list {
+            background-color: var(--surface-alt);
+            display: none;
+        }
+        .tree-prod-list.expanded { display: block; }
+
+        .tree-prod-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 12px 12px 34px;
+            gap: 10px;
+            cursor: pointer;
+            border-top: 1px solid rgba(55, 65, 81, 0.6);
+            border-left: 6px solid transparent;
+        }
+        .tree-prod-row:hover { background-color: rgba(255,255,255,0.04); }
+        .tree-prod-row.active-target {
+            background-color: var(--bg-color);
+            border-left-color: var(--success-color);
+        }
+
+        .tree-prod-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 700;
+            color: #E5E7EB;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Column 2: Assigned Extras */
+        .assigned-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .assigned-header {
+            padding: 14px 20px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .target-badge-type {
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background-color: var(--primary-color);
+            color: white;
+            margin-right: 8px;
+        }
+        .target-badge-type.prod { background-color: var(--success-color); }
+
+        .assigned-toolbar {
+            padding: 12px 20px;
+            background-color: var(--surface-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .assigned-groups-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .group-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+        }
+        .group-card.inherited {
+            border-color: #4B5563;
+            opacity: 0.88;
+        }
+
+        .group-card-header {
+            padding: 12px 16px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .group-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .group-title {
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--primary-color);
+        }
+        .group-card.inherited .group-title { color: var(--text-muted); }
+
+        .free-stepper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--surface-color);
+            padding: 4px 10px;
+            border: 1px solid var(--border-color);
+        }
+        .free-stepper span.lbl {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .btn-step {
+            width: 34px;
+            height: 34px;
+            background-color: var(--bg-color);
+            color: white;
+            border: 1px solid var(--border-color);
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .btn-step:active { background-color: var(--primary-color); }
+        .free-val {
+            min-width: 28px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--warning-color);
+        }
+
+        .assigned-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
+        }
+        .assigned-row:last-child { border-bottom: none; }
+        .assigned-row.selected { background-color: rgba(245, 158, 11, 0.12); }
+
+        .assigned-row-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .inline-price-box {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            width: 128px;
+            padding: 0 10px;
+        }
+        .inline-price-box:focus-within { border-color: var(--primary-color); }
+        .inline-price-box span {
+            color: var(--text-muted);
+            font-weight: 800;
+            margin-right: 5px;
+        }
+        .inline-price-input {
+            width: 100%;
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            color: var(--success-color);
+            font-size: 18px;
+            font-weight: 900;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Column 3: Library Picker */
+        .library-col {
+            width: 400px;
+            background-color: var(--surface-color);
+            border-left: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .lib-filters {
+            padding: 12px 16px;
+            background-color: var(--surface-alt);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lib-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            gap: 10px;
+        }
+        .lib-row:hover { background-color: rgba(255,255,255,0.03); }
+        .lib-row.checked { background-color: rgba(59, 130, 246, 0.16); }
+
+        .lib-assign-footer {
+            padding: 14px 16px;
+            background-color: var(--bg-color);
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .assign-opts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(17, 24, 39, 0.92);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            width: 680px;
+            max-width: 95vw;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            background-color: var(--bg-color);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .modal-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            outline: none;
+            resize: vertical;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .modal-textarea:focus { border-color: var(--primary-color); }
+
+        .modal-footer {
+            display: flex;
+            border-top: 2px solid var(--border-color);
+        }
+        .btn-modal {
+            flex: 1;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: 900;
+            color: white;
+            background-color: var(--success-color);
+            z-index: 20000;
+            display: none;
+        }
+        .toast.error { background-color: var(--danger-color); }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-left">
+            <div class="top-title">Extra's & Opties</div>
+            <div class="main-tabs">
+                <button class="main-tab active" id="tabBtn1" onclick="switchMainTab(1)">1. Extra Types & Items</button>
+                <button class="main-tab" id="tabBtn2" onclick="switchMainTab(2)">2. Menu Koppeling & Prijzen</button>
+            </div>
+        </div>
+        <button class="btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ Sluiten</button>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: EXTRA TYPES & EXTRA ITEMS LIBRARY
+         ========================================================= -->
+    <div class="view-pane active" id="viewPane1">
+        <!-- Left: Extra Types -->
+        <div class="types-sidebar">
+            <div class="panel-header">
+                <span class="panel-header-title" id="lblTypesCount">Extra Types (0)</span>
+                <button class="btn-action btn-primary" onclick="openNewTypeModal()">+ Nieuw Type</button>
+            </div>
+            <div class="scroll-list" id="extraTypesList"></div>
+        </div>
+
+        <!-- Right: Selected Type Settings & Extra Items -->
+        <div class="items-workspace">
+            <div class="type-settings-bar" id="typeSettingsBar" style="display: none;">
+                <div class="type-settings-grid">
+                    <div class="field-col">
+                        <span class="field-lbl">Type Naam</span>
+                        <input type="text" id="txtEditTypeName" class="text-input" placeholder="bv. Sauzen, Groenten...">
+                    </div>
+                    <div class="field-col">
+                        <span class="field-lbl">Weergave / Keuzevorm</span>
+                        <div class="seg-group">
+                            <div class="seg-btn" id="editCtrl_check" onclick="setEditTypeControl('check')">Meerdere (☑)</div>
+                            <div class="seg-btn" id="editCtrl_radio" onclick="setEditTypeControl('radio')">1 Keuze (◉)</div>
+                            <div class="seg-btn" id="editCtrl_dropdown" onclick="setEditTypeControl('dropdown')">Lijst (▾)</div>
+                        </div>
+                    </div>
+                    <div class="field-col">
+                        <span class="field-lbl">Zichtbaarheid</span>
+                        <div class="vis-pair">
+                            <div class="vis-btn" id="editVisPos" onclick="toggleEditTypeVis('pos')">Kassa</div>
+                            <div class="vis-btn" id="editVisWeb" onclick="toggleEditTypeVis('web')">Website</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-action btn-success" style="padding: 15px 20px;" onclick="saveActiveExtraType()">Opslaan</button>
+                        <button class="btn-action btn-danger" style="padding: 15px 16px;" title="Verwijder leeg type" onclick="deleteActiveExtraType()">🗑</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="items-toolbar">
+                <input type="text" id="txtQuickAddExtra" class="text-input" style="flex: 1; min-width: 240px;"
+                    placeholder="Nieuwe extra toevoegen (bv. Look, Andalouse)... Druk Enter"
+                    onkeydown="if(event.key==='Enter') quickAddSingleExtra()">
+                <button class="btn-action btn-success" onclick="quickAddSingleExtra()">+ Voeg Toe</button>
+                <button class="btn-action btn-purple" onclick="openBulkPasteExtrasModal()">📋 Bulk Plakken</button>
+                <input type="text" id="txtSearchTypeExtras" class="text-input" style="width: 240px;"
+                    placeholder="Zoek in lijst..." oninput="renderTypeExtrasGrid()">
+                <button class="btn-action btn-danger" id="btnBulkDeleteExtras" style="display: none;" onclick="deleteSelectedTypeExtras()">Verwijder (0)</button>
+            </div>
+
+            <div class="items-grid-wrap">
+                <div class="extras-chip-grid" id="typeExtrasGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: MENU ASSIGNMENT & BULK PRICING
+         ========================================================= -->
+    <div class="view-pane" id="viewPane2">
+        <!-- Col 1: Categories & Products Tree -->
+        <div class="tree-col">
+            <div class="panel-header">
+                <span class="panel-header-title">1. Kies Categorie / Product</span>
+                <button class="btn-action" style="background: var(--border-color); padding: 8px 12px; font-size: 12px;" onclick="toggleExpandAllTree()">Alles Open/Dicht</button>
+            </div>
+            <div class="tree-filter-bar">
+                <input type="text" id="txtSearchTree" class="text-input" style="padding: 10px 12px; font-size: 15px;"
+                    placeholder="Zoek categorie of product..." oninput="renderMenuTree()">
+            </div>
+            <div class="bulk-target-banner" id="bulkTargetBanner">
+                <span id="lblBulkTargetsCount">0 doelen aangevinkt</span>
+                <button class="btn-action" style="background: var(--bg-color); padding: 6px 10px; font-size: 12px;" onclick="clearBulkTargets()">Wis</button>
+            </div>
+            <div class="scroll-list" id="menuTreeContainer"></div>
+        </div>
+
+        <!-- Col 2: Assigned Extras on Active Target -->
+        <div class="assigned-col">
+            <div class="assigned-header">
+                <div>
+                    <span class="target-badge-type" id="lblActiveTargetBadge">SELECTEER</span>
+                    <span style="font-size: 21px; font-weight: 900; text-transform: uppercase;" id="lblActiveTargetName">Kies links een categorie of product</span>
+                </div>
+            </div>
+
+            <div class="assigned-toolbar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer;">
+                        <input type="checkbox" id="chkSelectAllAssigned" class="touch-chk warn" onchange="toggleSelectAllAssigned(this.checked)">
+                        <span>Selecteer Alles</span>
+                    </label>
+                    <input type="text" id="txtSearchAssigned" class="text-input" style="padding: 9px 14px; font-size: 15px; width: 230px;"
+                        placeholder="Filter gekoppelde..." oninput="renderAssignedGroups()">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-action btn-warning" id="btnBulkAssignedPrice" disabled onclick="openBulkAssignedPriceModal()">€ Bulk Prijs (0)</button>
+                    <button class="btn-action btn-danger" id="btnBulkAssignedDelete" disabled onclick="removeSelectedAssignedExtras()">🗑 Verwijder (0)</button>
+                </div>
+            </div>
+
+            <div class="assigned-groups-scroll" id="assignedGroupsContainer">
+                <div style="text-align: center; padding: 60px 20px; color: var(--text-muted); font-weight: 700;">
+                    Klik links op een Categorie (voor alle producten in die categorie) of op een specifiek Product om gekoppelde extra's te bekijken en prijzen aan te passen.
+                </div>
+            </div>
+        </div>
+
+        <!-- Col 3: Library Picker & Assignment Options -->
+        <div class="library-col">
+            <div class="panel-header">
+                <span class="panel-header-title">3. Bibliotheek Toewijzen</span>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
+                    <input type="checkbox" id="chkSelectAllLib" class="touch-chk" onchange="toggleSelectAllLibrary(this.checked)">
+                    <span>Alles</span>
+                </label>
+            </div>
+
+            <div class="lib-filters">
+                <select id="selLibTypeFilter" class="text-input" style="padding: 11px 12px; font-size: 16px;" onchange="onLibraryTypeFilterChange()"></select>
+                <input type="text" id="txtSearchLib" class="text-input" style="padding: 10px 12px; font-size: 15px;"
+                    placeholder="Zoek extra in bibliotheek..." oninput="renderLibraryPicker()">
+            </div>
+
+            <div class="scroll-list" id="libraryPickerList"></div>
+
+            <div class="lib-assign-footer">
+                <div class="assign-opts-grid">
+                    <div class="field-col">
+                        <span class="field-lbl">Startprijs (€)</span>
+                        <input type="number" step="0.10" min="0" id="txtAssignPrice" class="text-input" style="padding: 10px 12px;" value="0.00">
+                    </div>
+                    <div class="field-col">
+                        <span class="field-lbl">Aantal Gratis</span>
+                        <input type="number" step="1" min="0" id="txtAssignFreeLimit" class="text-input" style="padding: 10px 12px;" value="0">
+                    </div>
+                </div>
+
+                <div class="field-col" id="groupNameFieldWrap">
+                    <span class="field-lbl">Groep / Lijnnaam (voor Product)</span>
+                    <input type="text" id="txtAssignGroupName" class="text-input" style="padding: 10px 12px;" placeholder="bv. Sauzen, Keuze vlees...">
+                </div>
+
+                <button class="btn-action btn-success" id="btnAssignCurrent" style="padding: 16px; font-size: 16px;" onclick="assignSelectedToCurrentTarget()">
+                    &lt;&lt; Koppel aan Huidige Selectie
+                </button>
+                <button class="btn-action btn-warning" id="btnAssignBulkTargets" style="padding: 16px; font-size: 16px; display: none;" onclick="assignSelectedToBulkTargets()">
+                    &lt;&lt; Bulk Koppel aan 0 Doelen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: NEW EXTRA TYPE
+         ========================================================= -->
+    <div class="modal-overlay" id="newTypeModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">Nieuw Extra Type Aanmaken</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-col">
+                    <span class="field-lbl">Naam van Extra Type</span>
+                    <input type="text" id="newTypeName" class="text-input" placeholder="bv. Sauzen, Extra Toppings, Bakwijze...">
+                </div>
+                <div class="field-col">
+                    <span class="field-lbl">Keuzevorm</span>
+                    <div class="seg-group">
+                        <div class="seg-btn active" id="newCtrl_check" onclick="setNewTypeCtrl('check')">Meerdere (☑)</div>
+                        <div class="seg-btn" id="newCtrl_radio" onclick="setNewTypeCtrl('radio')">1 Keuze (◉)</div>
+                        <div class="seg-btn" id="newCtrl_dropdown" onclick="setNewTypeCtrl('dropdown')">Lijst (▾)</div>
+                    </div>
+                </div>
+                <div class="field-col">
+                    <span class="field-lbl">Zichtbaarheid</span>
+                    <div class="vis-pair">
+                        <div class="vis-btn active" id="newVisPos" onclick="toggleNewTypeVis('pos')">✓ Kassa Zichtbaar</div>
+                        <div class="vis-btn active" id="newVisWeb" onclick="toggleNewTypeVis('web')">✓ Website Zichtbaar</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal" style="background: var(--border-color);" onclick="closeModal('newTypeModal')">Annuleren</button>
+                <button class="btn-modal" style="background: var(--success-color);" onclick="submitNewExtraType()">Type Aanmaken</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: BULK PASTE EXTRA ITEMS
+         ========================================================= -->
+    <div class="modal-overlay" id="bulkPasteExtrasModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title" id="bulkPasteTitle">Bulk Extra's Toevoegen</span>
+            </div>
+            <div class="modal-body">
+                <div style="font-size: 15px; color: var(--text-muted); font-weight: 700;">
+                    Plak of typ één extra per regel (dubbele namen in dit type worden automatisch overgeslagen):
+                </div>
+                <textarea id="txtBulkExtrasLines" class="modal-textarea" placeholder="Mayonaise&#10;Ketchup&#10;Andalouse&#10;Samurai&#10;Looksaus"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal" style="background: var(--border-color);" onclick="closeModal('bulkPasteExtrasModal')">Annuleren</button>
+                <button class="btn-modal" style="background: var(--success-color);" onclick="submitBulkPasteExtras()">Alles Toevoegen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: RENAME EXTRA ITEM
+         ========================================================= -->
+    <div class="modal-overlay" id="renameExtraModal">
+        <div class="modal-card" style="width: 520px;">
+            <div class="modal-header">
+                <span class="modal-title">Extra Hernoemen</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-col">
+                    <span class="field-lbl">Nieuwe Naam</span>
+                    <input type="text" id="txtRenameExtraInput" class="text-input" onkeydown="if(event.key==='Enter') submitRenameExtra()">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal" style="background: var(--border-color);" onclick="closeModal('renameExtraModal')">Annuleren</button>
+                <button class="btn-modal" style="background: var(--success-color);" onclick="submitRenameExtra()">Opslaan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4: BULK PRICE / EXCEL PASTE FOR ASSIGNED EXTRAS
+         ========================================================= -->
+    <div class="modal-overlay" id="bulkAssignedPriceModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">Bulk Prijs Gekoppelde Extra's</span>
+                <span class="mini-badge on" id="lblBulkAssignedCount">0 Geselecteerd</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-col">
+                    <span class="field-lbl">Methode</span>
+                    <div class="seg-group" style="grid-template-columns: repeat(4, 1fr);">
+                        <div class="seg-btn active" id="bMode_fixed" onclick="setBulkAssignedMode('fixed')">Vaste Prijs (= €)</div>
+                        <div class="seg-btn" id="bMode_delta" onclick="setBulkAssignedMode('delta')">Bedrag (+/- €)</div>
+                        <div class="seg-btn" id="bMode_percent" onclick="setBulkAssignedMode('percent')">Procent (%)</div>
+                        <div class="seg-btn" id="bMode_paste" onclick="setBulkAssignedMode('paste')">Excel Plakken</div>
+                    </div>
+                </div>
+
+                <div class="field-col" id="bulkSingleValWrap">
+                    <span class="field-lbl" id="lblBulkSingleInput">Nieuwe Vaste Prijs (€)</span>
+                    <input type="number" step="0.10" id="txtBulkAssignedVal" class="text-input" placeholder="bv. 1.50">
+                </div>
+
+                <div class="field-col" id="bulkPastePricesWrap" style="display: none;">
+                    <span class="field-lbl">Plak kolom met prijzen uit Excel (1 prijs per regel in volgorde van selectie)</span>
+                    <textarea id="txtBulkPastePrices" class="modal-textarea" style="min-height: 150px;" placeholder="1,50&#10;1,50&#10;2,00"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal" style="background: var(--border-color);" onclick="closeModal('bulkAssignedPriceModal')">Annuleren</button>
+                <button class="btn-modal" style="background: var(--success-color);" onclick="submitBulkAssignedPrices()">Prijzen Toepassen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const CTRL_LABELS = {
+            check: 'Selectie (☑)',
+            radio: '1 Keuze (◉)',
+            dropdown: 'Lijst (▾)'
+        };
+
+        let extraTypes = [];
+        let allExtras = [];
+        let menuTree = [];
+
+        // Tab 1 State
+        let activeExtraTypeId = 0;
+        let editTypeState = { control: 'check', pos_enabled: true, site_enabled: true };
+        let newTypeState = { control: 'check', pos_enabled: true, site_enabled: true };
+        let selectedTypeExtraIds = new Set();
+        let renamingExtraId = 0;
+
+        // Tab 2 State
+        let expandedCategoryIds = new Set();
+        let activeTarget = { type: '', id: 0, parentCategoryId: 0, name: '' };
+        let bulkTargets = new Map(); // key: "category:1" or "product:5" -> { type, id, name }
+        let assignedItems = [];
+        let selectedAssignedLinkIds = new Set();
+        let selectedLibraryExtraIds = new Set();
+        let bulkAssignedMode = 'fixed';
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('DOMContentLoaded', () => {
+            sendHostMessage({ action: 'ui_ready' });
+        });
+
+        function sendHostMessage(payload) {
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(payload);
+            }
+        }
+
+        function switchMainTab(tabNum) {
+            document.getElementById('tabBtn1').classList.toggle('active', tabNum === 1);
+            document.getElementById('tabBtn2').classList.toggle('active', tabNum === 2);
+            document.getElementById('viewPane1').classList.toggle('active', tabNum === 1);
+            document.getElementById('viewPane2').classList.toggle('active', tabNum === 2);
+        }
+
+        // =========================================================
+        // INITIAL DATA RENDER
+        // =========================================================
+        window.renderInitialData = function(payload) {
+            extraTypes = payload.extraTypes || [];
+            allExtras = payload.extras || [];
+            menuTree = payload.menuTree || [];
+
+            if (payload.selectedExtraTypeId && extraTypes.some(t => t.extra_type_id === payload.selectedExtraTypeId)) {
+                activeExtraTypeId = payload.selectedExtraTypeId;
+            } else if (!extraTypes.some(t => t.extra_type_id === activeExtraTypeId)) {
+                activeExtraTypeId = extraTypes[0]?.extra_type_id || 0;
+            }
+
+            selectedTypeExtraIds.clear();
+            renderExtraTypesList();
+            loadActiveTypeIntoEditor();
+            renderTypeExtrasGrid();
+
+            populateLibraryTypeFilter();
+            renderLibraryPicker();
+            renderMenuTree();
+
+            // Auto-select first category in Tab 2 if nothing selected yet
+            if (!activeTarget.type && menuTree.length > 0) {
+                selectMenuTarget('category', menuTree[0].id, 0, menuTree[0].name);
+            }
+        };
+
+        // =========================================================
+        // TAB 1: EXTRA TYPES & ITEMS
+        // =========================================================
+        function renderExtraTypesList() {
+            document.getElementById('lblTypesCount').innerText = `Extra Types (${extraTypes.length})`;
+            const list = document.getElementById('extraTypesList');
+            list.innerHTML = '';
+
+            extraTypes.forEach((t, idx) => {
+                const row = document.createElement('div');
+                row.className = `type-row ${t.extra_type_id === activeExtraTypeId ? 'active' : ''}`;
+
+                row.innerHTML = `
+                    <div class="type-info">
+                        <div class="type-name">${t.name}</div>
+                        <div class="badge-row">
+                            <span class="mini-badge ctrl">${CTRL_LABELS[t.control] || t.control}</span>
+                            <span class="mini-badge ${t.pos_enabled ? 'on' : ''}">${t.pos_enabled ? '✓ Kassa' : '✕ Kassa'}</span>
+                            <span class="mini-badge ${t.site_enabled ? 'on' : ''}">${t.site_enabled ? '✓ Web' : '✕ Web'}</span>
+                            <span class="mini-badge">${t.item_count} items</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 5px;" onclick="event.stopPropagation()">
+                        <button class="btn-icon" ${idx === 0 ? 'disabled' : ''} onclick="moveExtraType(${idx}, -1)">▲</button>
+                        <button class="btn-icon" ${idx === extraTypes.length - 1 ? 'disabled' : ''} onclick="moveExtraType(${idx}, 1)">▼</button>
+                    </div>
+                `;
+
+                row.onclick = () => {
+                    activeExtraTypeId = t.extra_type_id;
+                    selectedTypeExtraIds.clear();
+                    renderExtraTypesList();
+                    loadActiveTypeIntoEditor();
+                    renderTypeExtrasGrid();
+                };
+
+                list.appendChild(row);
+            });
+        }
+
+        function moveExtraType(index, direction) {
+            const targetIdx = index + direction;
+            if (targetIdx < 0 || targetIdx >= extraTypes.length) return;
+            const copy = [...extraTypes];
+            const [moved] = copy.splice(index, 1);
+            copy.splice(targetIdx, 0, moved);
+
+            sendHostMessage({
+                action: 'reorder_extra_types',
+                activeTypeId: activeExtraTypeId,
+                orderedIds: copy.map(x => x.extra_type_id)
+            });
+        }
+
+        function loadActiveTypeIntoEditor() {
+            const bar = document.getElementById('typeSettingsBar');
+            const t = extraTypes.find(x => x.extra_type_id === activeExtraTypeId);
+            if (!t) {
+                bar.style.display = 'none';
+                return;
+            }
+            bar.style.display = 'flex';
+            document.getElementById('txtEditTypeName').value = t.name;
+            editTypeState = {
+                control: t.control || 'check',
+                pos_enabled: Boolean(t.pos_enabled),
+                site_enabled: Boolean(t.site_enabled)
+            };
+            syncEditTypeUI();
+        }
+
+        function setEditTypeControl(ctrl) {
+            editTypeState.control = ctrl;
+            syncEditTypeUI();
+        }
+
+        function toggleEditTypeVis(which) {
+            if (which === 'pos') editTypeState.pos_enabled = !editTypeState.pos_enabled;
+            else editTypeState.site_enabled = !editTypeState.site_enabled;
+            syncEditTypeUI();
+        }
+
+        function syncEditTypeUI() {
+            ['check', 'radio', 'dropdown'].forEach(c => {
+                document.getElementById('editCtrl_' + c).classList.toggle('active', editTypeState.control === c);
+            });
+            const bPos = document.getElementById('editVisPos');
+            bPos.classList.toggle('active', editTypeState.pos_enabled);
+            bPos.innerText = `${editTypeState.pos_enabled ? '✓ ' : '✕ '}Kassa`;
+
+            const bWeb = document.getElementById('editVisWeb');
+            bWeb.classList.toggle('active', editTypeState.site_enabled);
+            bWeb.innerText = `${editTypeState.site_enabled ? '✓ ' : '✕ '}Website`;
+        }
+
+        function saveActiveExtraType() {
+            if (!activeExtraTypeId) return;
+            const name = document.getElementById('txtEditTypeName').value.trim();
+            if (!name) {
+                showToast('Vul een type naam in.', true);
+                return;
+            }
+            sendHostMessage({
+                action: 'update_extra_type',
+                extra_type_id: activeExtraTypeId,
+                name: name,
+                control: editTypeState.control,
+                pos_enabled: editTypeState.pos_enabled,
+                site_enabled: editTypeState.site_enabled
+            });
+            showToast('Extra type bijgewerkt!', false);
+        }
+
+        function deleteActiveExtraType() {
+            if (!activeExtraTypeId) return;
+            sendHostMessage({ action: 'delete_extra_type', extraTypeId: activeExtraTypeId });
+        }
+
+        // New Extra Type Modal
+        function openNewTypeModal() {
+            document.getElementById('newTypeName').value = '';
+            newTypeState = { control: 'check', pos_enabled: true, site_enabled: true };
+            syncNewTypeModalUI();
+            document.getElementById('newTypeModal').style.display = 'flex';
+            document.getElementById('newTypeName').focus();
+        }
+
+        function setNewTypeCtrl(ctrl) {
+            newTypeState.control = ctrl;
+            syncNewTypeModalUI();
+        }
+
+        function toggleNewTypeVis(which) {
+            if (which === 'pos') newTypeState.pos_enabled = !newTypeState.pos_enabled;
+            else newTypeState.site_enabled = !newTypeState.site_enabled;
+            syncNewTypeModalUI();
+        }
+
+        function syncNewTypeModalUI() {
+            ['check', 'radio', 'dropdown'].forEach(c => {
+                document.getElementById('newCtrl_' + c).classList.toggle('active', newTypeState.control === c);
+            });
+            document.getElementById('newVisPos').classList.toggle('active', newTypeState.pos_enabled);
+            document.getElementById('newVisPos').innerText = `${newTypeState.pos_enabled ? '✓ ' : '✕ '}Kassa Zichtbaar`;
+            document.getElementById('newVisWeb').classList.toggle('active', newTypeState.site_enabled);
+            document.getElementById('newVisWeb').innerText = `${newTypeState.site_enabled ? '✓ ' : '✕ '}Website Zichtbaar`;
+        }
+
+        function submitNewExtraType() {
+            const name = document.getElementById('newTypeName').value.trim();
+            if (!name) {
+                showToast('Vul een naam in voor het nieuwe type.', true);
+                return;
+            }
+            sendHostMessage({
+                action: 'add_extra_type',
+                name: name,
+                control: newTypeState.control,
+                pos_enabled: newTypeState.pos_enabled,
+                site_enabled: newTypeState.site_enabled
+            });
+            closeModal('newTypeModal');
+        }
+
+        // Extra Items inside Selected Type
+        function renderTypeExtrasGrid() {
+            const grid = document.getElementById('typeExtrasGrid');
+            const q = document.getElementById('txtSearchTypeExtras').value.trim().toLowerCase();
+            grid.innerHTML = '';
+
+            const delBtn = document.getElementById('btnBulkDeleteExtras');
+            delBtn.style.display = selectedTypeExtraIds.size > 0 ? 'block' : 'none';
+            delBtn.innerText = `Verwijder (${selectedTypeExtraIds.size})`;
+
+            if (!activeExtraTypeId) {
+                grid.innerHTML = '<div style="color: var(--text-muted); font-weight: 700;">Selecteer of maak eerst een Extra Type aan.</div>';
+                return;
+            }
+
+            const items = allExtras
+                .filter(x => x.extra_type_id === activeExtraTypeId)
+                .filter(x => !q || x.name.toLowerCase().includes(q));
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div style="color: var(--text-muted); font-weight: 700;">Geen extra items in dit type. Gebruik het veld hierboven of Bulk Plakken.</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const isSel = selectedTypeExtraIds.has(item.extra_id);
+                const card = document.createElement('div');
+                card.className = `extra-item-card ${isSel ? 'selected' : ''}`;
+
+                card.innerHTML = `
+                    <div class="extra-card-left">
+                        <input type="checkbox" class="touch-chk warn" ${isSel ? 'checked' : ''}
+                            onchange="toggleTypeExtraSelect(${item.extra_id}, this.checked)">
+                        <span class="extra-card-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-icon" style="color: var(--warning-color);" title="Hernoem"
+                            onclick="openRenameExtraModal(${item.extra_id}, '${escapeJs(item.name)}')">✎</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleTypeExtraSelect(extraId, checked) {
+            if (checked) selectedTypeExtraIds.add(extraId);
+            else selectedTypeExtraIds.delete(extraId);
+            renderTypeExtrasGrid();
+        }
+
+        function quickAddSingleExtra() {
+            if (!activeExtraTypeId) {
+                showToast('Selecteer eerst een Extra Type.', true);
+                return;
+            }
+            const inp = document.getElementById('txtQuickAddExtra');
+            const name = inp.value.trim();
+            if (!name) return;
+
+            sendHostMessage({
+                action: 'add_extra_items',
+                extraTypeId: activeExtraTypeId,
+                names: [name]
+            });
+            inp.value = '';
+            inp.focus();
+        }
+
+        function openBulkPasteExtrasModal() {
+            if (!activeExtraTypeId) {
+                showToast('Selecteer eerst een Extra Type.', true);
+                return;
+            }
+            const t = extraTypes.find(x => x.extra_type_id === activeExtraTypeId);
+            document.getElementById('bulkPasteTitle').innerText = `Bulk Toevoegen aan: ${t ? t.name : ''}`;
+            document.getElementById('txtBulkExtrasLines').value = '';
+            document.getElementById('bulkPasteExtrasModal').style.display = 'flex';
+            document.getElementById('txtBulkExtrasLines').focus();
+        }
+
+        function submitBulkPasteExtras() {
+            const raw = document.getElementById('txtBulkExtrasLines').value;
+            const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast('Plak of typ minstens één regel.', true);
+                return;
+            }
+            sendHostMessage({
+                action: 'add_extra_items',
+                extraTypeId: activeExtraTypeId,
+                names: lines
+            });
+            closeModal('bulkPasteExtrasModal');
+        }
+
+        function openRenameExtraModal(extraId, currentName) {
+            renamingExtraId = extraId;
+            document.getElementById('txtRenameExtraInput').value = currentName;
+            document.getElementById('renameExtraModal').style.display = 'flex';
+            document.getElementById('txtRenameExtraInput').focus();
+        }
+
+        function submitRenameExtra() {
+            const newName = document.getElementById('txtRenameExtraInput').value.trim();
+            if (!newName || !renamingExtraId) return;
+            sendHostMessage({
+                action: 'rename_extra_item',
+                extraTypeId: activeExtraTypeId,
+                extraId: renamingExtraId,
+                name: newName
+            });
+            closeModal('renameExtraModal');
+        }
+
+        function deleteSelectedTypeExtras() {
+            if (selectedTypeExtraIds.size === 0) return;
+            sendHostMessage({
+                action: 'delete_extra_items',
+                extraTypeId: activeExtraTypeId,
+                extraIds: Array.from(selectedTypeExtraIds)
+            });
+            selectedTypeExtraIds.clear();
+        }
+
+        // =========================================================
+        // TAB 2: MENU TREE & MULTI-TARGET SELECTION
+        // =========================================================
+        function renderMenuTree() {
+            const container = document.getElementById('menuTreeContainer');
+            const q = document.getElementById('txtSearchTree').value.trim().toLowerCase();
+            container.innerHTML = '';
+
+            menuTree.forEach(cat => {
+                const matchingProds = (cat.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
+                const catMatches = !q || cat.name.toLowerCase().includes(q);
+                if (!catMatches && matchingProds.length === 0) return;
+
+                const isExpanded = q.length > 0 || expandedCategoryIds.has(cat.id);
+                const catKey = `category:${cat.id}`;
+                const isCatActive = activeTarget.type === 'category' && activeTarget.id === cat.id;
+
+                const block = document.createElement('div');
+                block.className = 'tree-cat-block';
+
+                const catRow = document.createElement('div');
+                catRow.className = `tree-cat-row ${isCatActive ? 'active-target' : ''}`;
+                catRow.innerHTML = `
+                    <input type="checkbox" class="touch-chk warn" ${bulkTargets.has(catKey) ? 'checked' : ''}
+                        onclick="event.stopPropagation()"
+                        onchange="toggleBulkTarget('category', ${cat.id}, '${escapeJs(cat.name)}', this.checked)">
+                    <button class="btn-expand" onclick="event.stopPropagation(); toggleCategoryExpand(${cat.id})">
+                        ${isExpanded ? '▾' : '▸'}
+                    </button>
+                    <span class="tree-cat-title">${escapeHtml(cat.name)}</span>
+                    <span class="mini-badge">${(cat.products || []).length}</span>
+                `;
+                catRow.onclick = () => selectMenuTarget('category', cat.id, 0, cat.name);
+                block.appendChild(catRow);
+
+                const prodWrap = document.createElement('div');
+                prodWrap.className = `tree-prod-list ${isExpanded ? 'expanded' : ''}`;
+
+                (catMatches && !q ? cat.products : matchingProds).forEach(prod => {
+                    const prodKey = `product:${prod.id}`;
+                    const isProdActive = activeTarget.type === 'product' && activeTarget.id === prod.id;
+
+                    const pRow = document.createElement('div');
+                    pRow.className = `tree-prod-row ${isProdActive ? 'active-target' : ''}`;
+                    pRow.innerHTML = `
+                        <input type="checkbox" class="touch-chk warn" ${bulkTargets.has(prodKey) ? 'checked' : ''}
+                            onclick="event.stopPropagation()"
+                            onchange="toggleBulkTarget('product', ${prod.id}, '${escapeJs(prod.name)}', this.checked)">
+                        <span class="tree-prod-title">${escapeHtml(prod.name)}</span>
+                    `;
+                    pRow.onclick = () => selectMenuTarget('product', prod.id, cat.id, prod.name);
+                    prodWrap.appendChild(pRow);
+                });
+
+                block.appendChild(prodWrap);
+                container.appendChild(block);
+            });
+
+            updateBulkTargetsUI();
+        }
+
+        function toggleCategoryExpand(catId) {
+            if (expandedCategoryIds.has(catId)) expandedCategoryIds.delete(catId);
+            else expandedCategoryIds.add(catId);
+            renderMenuTree();
+        }
+
+        function toggleExpandAllTree() {
+            if (expandedCategoryIds.size >= menuTree.length) expandedCategoryIds.clear();
+            else menuTree.forEach(c => expandedCategoryIds.add(c.id));
+            renderMenuTree();
+        }
+
+        function toggleBulkTarget(type, id, name, checked) {
+            const key = `${type}:${id}`;
+            if (checked) bulkTargets.set(key, { type, id, name });
+            else bulkTargets.delete(key);
+            updateBulkTargetsUI();
+        }
+
+        function clearBulkTargets() {
+            bulkTargets.clear();
+            renderMenuTree();
+        }
+
+        function updateBulkTargetsUI() {
+            const cnt = bulkTargets.size;
+            const banner = document.getElementById('bulkTargetBanner');
+            banner.style.display = cnt > 0 ? 'flex' : 'none';
+            document.getElementById('lblBulkTargetsCount').innerText = `${cnt} doel(en) geselecteerd`;
+
+            const bulkBtn = document.getElementById('btnAssignBulkTargets');
+            bulkBtn.style.display = cnt > 0 ? 'block' : 'none';
+            bulkBtn.innerText = `<< Bulk Koppel aan ${cnt} Doel(en)`;
+        }
+
+        function selectMenuTarget(type, id, parentCategoryId, name) {
+            activeTarget = { type, id, parentCategoryId, name };
+            selectedAssignedLinkIds.clear();
+
+            const badge = document.getElementById('lblActiveTargetBadge');
+            badge.innerText = type === 'category' ? 'CATEGORIE' : 'PRODUCT';
+            badge.className = `target-badge-type ${type === 'product' ? 'prod' : ''}`;
+            document.getElementById('lblActiveTargetName').innerText = name;
+
+            renderMenuTree();
+            sendHostMessage({
+                action: 'select_menu_target',
+                targetType: type,
+                targetId: id,
+                parentCategoryId: parentCategoryId
+            });
+        }
+
+        // =========================================================
+        // TAB 2: ASSIGNED EXTRAS & GROUP FREE LIMITS
+        // =========================================================
+        window.renderAssignedExtras = function(payload) {
+            assignedItems = payload.items || [];
+            const validLinks = new Set(assignedItems.filter(x => !x.isInherited).map(x => x.linkId));
+            selectedAssignedLinkIds.forEach(id => { if (!validLinks.has(id)) selectedAssignedLinkIds.delete(id); });
+
+            renderAssignedGroups();
+            renderLibraryPicker();
+        };
+
+        function renderAssignedGroups() {
+            const container = document.getElementById('assignedGroupsContainer');
+            const q = document.getElementById('txtSearchAssigned').value.trim().toLowerCase();
+            container.innerHTML = '';
+
+            const editableItems = assignedItems.filter(x => !x.isInherited);
+            document.getElementById('chkSelectAllAssigned').checked =
+                editableItems.length > 0 && editableItems.every(x => selectedAssignedLinkIds.has(x.linkId));
+
+            const selCount = selectedAssignedLinkIds.size;
+            const btnPrice = document.getElementById('btnBulkAssignedPrice');
+            const btnDel = document.getElementById('btnBulkAssignedDelete');
+            btnPrice.disabled = selCount === 0;
+            btnPrice.innerText = `€ Bulk Prijs (${selCount})`;
+            btnDel.disabled = selCount === 0;
+            btnDel.innerText = `🗑 Verwijder (${selCount})`;
+
+            const visible = assignedItems.filter(x => !q || `${x.typeName} ${x.extraName}`.toLowerCase().includes(q));
+
+            if (visible.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 50px; color: var(--text-muted); font-weight: 700;">Nog geen extra\'s gekoppeld. Vink rechts items aan in de bibliotheek om ze toe te wijzen.</div>';
+                return;
+            }
+
+            // Group by (isInherited + group key)
+            const groupsMap = new Map();
+            visible.forEach(item => {
+                const groupKey = item.isInherited
+                    ? `inh_${item.extraTypeId}_${item.typeName}`
+                    : (activeTarget.type === 'category'
+                        ? `cat_${item.extraTypeId}_${item.typeName}`
+                        : `prod_${item.productExtraLineId || 0}_${item.typeName}`);
+
+                if (!groupsMap.has(groupKey)) {
+                    groupsMap.set(groupKey, {
+                        isInherited: item.isInherited,
+                        typeName: item.typeName,
+                        extraTypeId: item.extraTypeId,
+                        productExtraLineId: item.productExtraLineId,
+                        freeLimit: item.freeLimit || 0,
+                        rows: []
+                    });
+                }
+                groupsMap.get(groupKey).rows.push(item);
+            });
+
+            groupsMap.forEach(grp => {
+                const card = document.createElement('div');
+                card.className = `group-card ${grp.isInherited ? 'inherited' : ''}`;
+
+                const header = document.createElement('div');
+                header.className = 'group-card-header';
+
+                if (grp.isInherited) {
+                    const parentCat = menuTree.find(c => c.id === activeTarget.parentCategoryId);
+                    header.innerHTML = `
+                        <div class="group-title-wrap">
+                            <span class="mini-badge">Overgeërfd van Categorie</span>
+                            <span class="group-title">${escapeHtml(grp.typeName)} (${grp.rows.length})</span>
+                            <span class="mini-badge">Gratis: ${grp.freeLimit}</span>
+                        </div>
+                        <button class="btn-action btn-primary" style="padding: 8px 14px; font-size: 13px;"
+                            onclick="jumpToParentCategory()">➔ Bewerk op Categorie (${escapeHtml(parentCat ? parentCat.name : '')})</button>
+                    `;
+                } else {
+                    const allGrpSelected = grp.rows.every(r => selectedAssignedLinkIds.has(r.linkId));
+                    header.innerHTML = `
+                        <div class="group-title-wrap">
+                            <input type="checkbox" class="touch-chk warn" ${allGrpSelected ? 'checked' : ''}
+                                title="Selecteer hele groep"
+                                onchange="toggleSelectAssignedGroup(${JSON.stringify(grp.rows.map(r => r.linkId))}, this.checked)">
+                            <span class="group-title">${escapeHtml(grp.typeName)} (${grp.rows.length})</span>
+                        </div>
+                        <div class="free-stepper">
+                            <span class="lbl">Aantal Gratis:</span>
+                            <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit - 1})">−</button>
+                            <span class="free-val">${grp.freeLimit}</span>
+                            <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit + 1})">+</button>
+                        </div>
+                    `;
+                }
+                card.appendChild(header);
+
+                grp.rows.forEach(r => {
+                    const row = document.createElement('div');
+                    const isSel = selectedAssignedLinkIds.has(r.linkId);
+                    row.className = `assigned-row ${isSel ? 'selected' : ''}`;
+
+                    if (r.isInherited) {
+                        row.innerHTML = `
+                            <div class="assigned-row-left">
+                                <span style="font-weight: 700; color: var(--text-muted);">${escapeHtml(r.extraName)}</span>
+                            </div>
+                            <span style="font-weight: 900; color: var(--text-muted);">€ ${r.price.toFixed(2)}</span>
+                        `;
+                    } else {
+                        row.innerHTML = `
+                            <div class="assigned-row-left">
+                                <input type="checkbox" class="touch-chk warn" ${isSel ? 'checked' : ''}
+                                    onchange="toggleAssignedRow(${r.linkId}, this.checked)">
+                                <span style="font-size: 18px; font-weight: 800;">${escapeHtml(r.extraName)}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="inline-price-box">
+                                    <span>€</span>
+                                    <input type="number" step="0.05" min="0" class="inline-price-input"
+                                        value="${r.price.toFixed(2)}"
+                                        onchange="saveSingleAssignedPrice(${r.linkId}, this.value)">
+                                </div>
+                                <button class="btn-icon" style="color: var(--danger-color);" title="Verwijder koppeling"
+                                    onclick="removeSingleAssignedExtra(${r.linkId})">✕</button>
+                            </div>
+                        `;
+                    }
+                    card.appendChild(row);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function jumpToParentCategory() {
+            const parentCat = menuTree.find(c => c.id === activeTarget.parentCategoryId);
+            if (parentCat) {
+                selectMenuTarget('category', parentCat.id, 0, parentCat.name);
+            }
+        }
+
+        function toggleAssignedRow(linkId, checked) {
+            if (checked) selectedAssignedLinkIds.add(linkId);
+            else selectedAssignedLinkIds.delete(linkId);
+            renderAssignedGroups();
+        }
+
+        function toggleSelectAssignedGroup(linkIds, checked) {
+            linkIds.forEach(id => {
+                if (checked) selectedAssignedLinkIds.add(id);
+                else selectedAssignedLinkIds.delete(id);
+            });
+            renderAssignedGroups();
+        }
+
+        function toggleSelectAllAssigned(checked) {
+            assignedItems.filter(x => !x.isInherited).forEach(x => {
+                if (checked) selectedAssignedLinkIds.add(x.linkId);
+                else selectedAssignedLinkIds.delete(x.linkId);
+            });
+            renderAssignedGroups();
+        }
+
+        function saveSingleAssignedPrice(linkId, rawVal) {
+            const p = parseFloat(rawVal);
+            if (isNaN(p) || p < 0) return;
+            sendHostMessage({
+                action: 'update_assigned_price',
+                targetType: activeTarget.type,
+                linkId: linkId,
+                price: p.toFixed(2)
+            });
+            showToast('Prijs opgeslagen!', false);
+        }
+
+        function changeGroupFreeLimit(extraTypeId, productExtraLineId, nextLimit) {
+            if (nextLimit < 0) return;
+            sendHostMessage({
+                action: 'update_free_limit',
+                targetType: activeTarget.type,
+                targetId: activeTarget.id,
+                extraTypeId: extraTypeId,
+                productExtraLineId: productExtraLineId,
+                freeLimit: nextLimit
+            });
+        }
+
+        function removeSingleAssignedExtra(linkId) {
+            sendHostMessage({
+                action: 'remove_assigned_extras',
+                targetType: activeTarget.type,
+                linkIds: [linkId]
+            });
+        }
+
+        function removeSelectedAssignedExtras() {
+            if (selectedAssignedLinkIds.size === 0) return;
+            sendHostMessage({
+                action: 'remove_assigned_extras',
+                targetType: activeTarget.type,
+                linkIds: Array.from(selectedAssignedLinkIds)
+            });
+            selectedAssignedLinkIds.clear();
+        }
+
+        // Bulk Price Modal for Assigned Extras
+        function openBulkAssignedPriceModal() {
+            if (selectedAssignedLinkIds.size === 0) return;
+            document.getElementById('lblBulkAssignedCount').innerText = `${selectedAssignedLinkIds.size} Geselecteerd`;
+            document.getElementById('txtBulkAssignedVal').value = '';
+            document.getElementById('txtBulkPastePrices').value = '';
+            setBulkAssignedMode('fixed');
+            document.getElementById('bulkAssignedPriceModal').style.display = 'flex';
+            document.getElementById('txtBulkAssignedVal').focus();
+        }
+
+        function setBulkAssignedMode(mode) {
+            bulkAssignedMode = mode;
+            ['fixed', 'delta', 'percent', 'paste'].forEach(m => {
+                document.getElementById('bMode_' + m).classList.toggle('active', m === mode);
+            });
+            document.getElementById('bulkSingleValWrap').style.display = mode === 'paste' ? 'none' : 'flex';
+            document.getElementById('bulkPastePricesWrap').style.display = mode === 'paste' ? 'flex' : 'none';
+
+            const lbl = document.getElementById('lblBulkSingleInput');
+            if (mode === 'fixed') lbl.innerText = 'Nieuwe Vaste Prijs (€)';
+            else if (mode === 'delta') lbl.innerText = 'Bedrag Optellen / Aftrekken (€) — bv. 0.50 of -0.50';
+            else if (mode === 'percent') lbl.innerText = 'Percentage Aanpassing (%) — bv. 10 of -10';
+        }
+
+        function submitBulkAssignedPrices() {
+            const selectedRows = assignedItems.filter(x => !x.isInherited && selectedAssignedLinkIds.has(x.linkId));
+            if (selectedRows.length === 0) return;
+
+            const updates = [];
+
+            if (bulkAssignedMode === 'paste') {
+                const lines = document.getElementById('txtBulkPastePrices').value
+                    .split(/\r?\n/)
+                    .map(s => s.split('\t')[0].trim().replace(',', '.'))
+                    .filter(Boolean);
+
+                if (lines.length === 0) {
+                    showToast('Plak minstens één prijs.', true);
+                    return;
+                }
+
+                for (let i = 0; i < Math.min(selectedRows.length, lines.length); i++) {
+                    const num = parseFloat(lines[i]);
+                    if (!isNaN(num) && num >= 0) {
+                        updates.push({ linkId: selectedRows[i].linkId, price: num.toFixed(2) });
+                    }
+                }
+            } else {
+                const val = parseFloat(document.getElementById('txtBulkAssignedVal').value);
+                if (isNaN(val)) {
+                    showToast('Vul een geldige waarde in.', true);
+                    return;
+                }
+
+                selectedRows.forEach(r => {
+                    let next = r.price;
+                    if (bulkAssignedMode === 'fixed') next = val;
+                    else if (bulkAssignedMode === 'delta') next = r.price + val;
+                    else if (bulkAssignedMode === 'percent') next = r.price * (1 + val / 100);
+                    next = Math.max(0, next);
+                    updates.push({ linkId: r.linkId, price: next.toFixed(2) });
+                });
+            }
+
+            sendHostMessage({
+                action: 'bulk_update_assigned_prices',
+                targetType: activeTarget.type,
+                updates: updates
+            });
+            selectedAssignedLinkIds.clear();
+            closeModal('bulkAssignedPriceModal');
+        }
+
+        // =========================================================
+        // TAB 2: RIGHT COLUMN LIBRARY PICKER
+        // =========================================================
+        function populateLibraryTypeFilter() {
+            const sel = document.getElementById('selLibTypeFilter');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="-1">-- Toon Alle Types --</option>';
+            extraTypes.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.extra_type_id;
+                opt.innerText = t.name;
+                sel.appendChild(opt);
+            });
+            if ([...sel.options].some(o => o.value === prev)) {
+                sel.value = prev;
+            } else if (extraTypes.length > 0) {
+                sel.value = extraTypes[0].extra_type_id;
+                document.getElementById('txtAssignGroupName').value = extraTypes[0].name;
+            }
+        }
+
+        function onLibraryTypeFilterChange() {
+            const sel = document.getElementById('selLibTypeFilter');
+            const chosenId = parseInt(sel.value);
+            if (chosenId > 0) {
+                const t = extraTypes.find(x => x.extra_type_id === chosenId);
+                if (t) document.getElementById('txtAssignGroupName').value = t.name;
+            }
+            renderLibraryPicker();
+        }
+
+        function getFilteredLibraryItems() {
+            const typeId = parseInt(document.getElementById('selLibTypeFilter').value || '-1');
+            const q = document.getElementById('txtSearchLib').value.trim().toLowerCase();
+
+            return allExtras.filter(x => {
+                if (typeId !== -1 && x.extra_type_id !== typeId) return false;
+                if (q && !`${x.name} ${x.type_name}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+        }
+
+        function renderLibraryPicker() {
+            const list = document.getElementById('libraryPickerList');
+            const filtered = getFilteredLibraryItems();
+            list.innerHTML = '';
+
+            document.getElementById('chkSelectAllLib').checked =
+                filtered.length > 0 && filtered.every(x => selectedLibraryExtraIds.has(x.extra_id));
+
+            const assignedNamesSet = new Set(
+                assignedItems.map(a => `${a.extraTypeId}:${(a.extraName || '').toLowerCase()}`)
+            );
+
+            filtered.forEach(x => {
+                const isChecked = selectedLibraryExtraIds.has(x.extra_id);
+                const alreadyLinked = assignedNamesSet.has(`${x.extra_type_id}:${x.name.toLowerCase()}`);
+
+                const row = document.createElement('div');
+                row.className = `lib-row ${isChecked ? 'checked' : ''}`;
+                row.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px; overflow: hidden;">
+                        <input type="checkbox" class="touch-chk" ${isChecked ? 'checked' : ''}
+                            onclick="event.stopPropagation()"
+                            onchange="toggleLibraryItem(${x.extra_id}, this.checked)">
+                        <div style="overflow: hidden;">
+                            <div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(x.name)}</div>
+                            <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">${escapeHtml(x.type_name)}</div>
+                        </div>
+                    </div>
+                    ${alreadyLinked ? '<span class="mini-badge on">Gekoppeld</span>' : ''}
+                `;
+                row.onclick = () => toggleLibraryItem(x.extra_id, !selectedLibraryExtraIds.has(x.extra_id));
+                list.appendChild(row);
+            });
+        }
+
+        function toggleLibraryItem(extraId, checked) {
+            if (checked) selectedLibraryExtraIds.add(extraId);
+            else selectedLibraryExtraIds.delete(extraId);
+            renderLibraryPicker();
+        }
+
+        function toggleSelectAllLibrary(checked) {
+            getFilteredLibraryItems().forEach(x => {
+                if (checked) selectedLibraryExtraIds.add(x.extra_id);
+                else selectedLibraryExtraIds.delete(x.extra_id);
+            });
+            renderLibraryPicker();
+        }
+
+        function assignSelectedToCurrentTarget() {
+            if (!activeTarget.type || !activeTarget.id) {
+                showToast('Selecteer eerst links een categorie of product.', true);
+                return;
+            }
+            executeAssign([{ type: activeTarget.type, id: activeTarget.id }]);
+        }
+
+        function assignSelectedToBulkTargets() {
+            if (bulkTargets.size === 0) return;
+            executeAssign(Array.from(bulkTargets.values()));
+        }
+
+        function executeAssign(targetsList) {
+            const pickedExtras = allExtras.filter(x => selectedLibraryExtraIds.has(x.extra_id));
+            if (pickedExtras.length === 0) {
+                showToast('Vink eerst rechts één of meer extra\'s aan.', true);
+                return;
+            }
+
+            const priceStr = document.getElementById('txtAssignPrice').value.trim();
+            const freeLimit = parseInt(document.getElementById('txtAssignFreeLimit').value || '0') || 0;
+            let groupName = document.getElementById('txtAssignGroupName').value.trim();
+            if (!groupName && pickedExtras.length > 0) {
+                groupName = pickedExtras[0].type_name || 'Extra\'s';
+            }
+
+            sendHostMessage({
+                action: 'assign_extras',
+                targets: targetsList,
+                extras: pickedExtras,
+                useCustomPrice: priceStr !== '',
+                customPrice: priceStr || '0',
+                freeLimit: Math.max(0, freeLimit),
+                groupName: groupName
+            });
+
+            selectedLibraryExtraIds.clear();
+            renderLibraryPicker();
+        }
+
+        // =========================================================
+        // UTILITIES & MODALS
+        // =========================================================
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        window.showToast = function(msg, isError) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = isError ? 'toast error' : 'toast';
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2800);
+        };
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const openModals = ['newTypeModal', 'bulkPasteExtrasModal', 'renameExtraModal', 'bulkAssignedPriceModal']
+                    .filter(id => document.getElementById(id).style.display === 'flex');
+                if (openModals.length > 0) {
+                    closeModal(openModals[openModals.length - 1]);
+                } else {
+                    sendHostMessage({ action: 'close_form' });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
