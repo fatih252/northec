@@ -175,6 +175,70 @@
         .btn-danger:active { background-color: var(--danger-active); }
         .btn-action:disabled { opacity: 0.35; cursor: not-allowed; }
 
+        /* --- CHANNEL & ASSIGNMENT BADGES --- */
+        .mini-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .mini-badge.ctrl { border-color: var(--purple-color); color: #C4B5FD; }
+        .mini-badge.on { border-color: var(--success-color); color: var(--success-color); }
+
+        .chan-badge {
+            display: inline-block;
+            padding: 3px 7px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .chan-kassa-on {
+            background-color: rgba(59, 130, 246, 0.18);
+            border-color: var(--primary-color);
+            color: #93C5FD;
+        }
+        .chan-web-on {
+            background-color: rgba(139, 92, 246, 0.18);
+            border-color: var(--purple-color);
+            color: #C4B5FD;
+        }
+        .chan-off {
+            background-color: rgba(55, 65, 81, 0.25);
+            border-color: var(--border-color);
+            color: #6B7280;
+        }
+
+        .assign-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .assign-cat {
+            background-color: rgba(59, 130, 246, 0.20);
+            border: 1px solid var(--primary-color);
+            color: #93C5FD;
+        }
+        .assign-prod {
+            background-color: rgba(16, 185, 129, 0.20);
+            border: 1px solid var(--success-color);
+            color: #6EE7B7;
+        }
+        .assign-prod-summary {
+            background-color: rgba(245, 158, 11, 0.18);
+            border: 1px solid var(--warning-color);
+            color: #FCD34D;
+        }
+
         /* =========================================================
            TAB 1: EXTRA TYPES & EXTRA ITEMS BUILDER
            ========================================================= */
@@ -246,19 +310,7 @@
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
-            font-size: 12px;
-            font-weight: 800;
         }
-
-        .mini-badge {
-            padding: 2px 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-color);
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-        .mini-badge.ctrl { border-color: var(--purple-color); color: #C4B5FD; }
-        .mini-badge.on { border-color: var(--success-color); color: var(--success-color); }
 
         .items-workspace {
             flex: 1;
@@ -268,7 +320,6 @@
             background-color: var(--bg-color);
         }
 
-        /* Type Settings Editor Card */
         .type-settings-bar {
             padding: 16px 22px;
             background-color: var(--surface-alt);
@@ -341,7 +392,6 @@
             color: white;
         }
 
-        /* Quick Add & Items Grid */
         .items-toolbar {
             padding: 14px 22px;
             background-color: var(--surface-color);
@@ -399,7 +449,7 @@
            ========================================================= */
         /* Column 1: Menu Tree */
         .tree-col {
-            width: 370px;
+            width: 395px;
             background-color: var(--surface-color);
             border-right: 2px solid var(--border-color);
             display: flex;
@@ -414,6 +464,28 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+        }
+
+        .tree-assign-filter {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+        .tree-filter-btn {
+            padding: 8px 6px;
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-align: center;
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .tree-filter-btn:last-child { border-right: none; }
+        .tree-filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
         }
 
         .bulk-target-banner {
@@ -436,7 +508,7 @@
             display: flex;
             align-items: center;
             padding: 14px 12px;
-            gap: 10px;
+            gap: 8px;
             cursor: pointer;
             background-color: var(--surface-color);
             border-left: 6px solid transparent;
@@ -448,8 +520,8 @@
         }
 
         .btn-expand {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             background-color: var(--bg-color);
             border: 1px solid var(--border-color);
             color: var(--text-muted);
@@ -459,16 +531,28 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
         .tree-cat-title {
             flex: 1;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 900;
             text-transform: uppercase;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+        .tree-cat-title.unassigned {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .tree-badges-wrap {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-shrink: 0;
         }
 
         .tree-prod-list {
@@ -480,8 +564,8 @@
         .tree-prod-row {
             display: flex;
             align-items: center;
-            padding: 12px 12px 12px 34px;
-            gap: 10px;
+            padding: 11px 12px 11px 30px;
+            gap: 8px;
             cursor: pointer;
             border-top: 1px solid rgba(55, 65, 81, 0.6);
             border-left: 6px solid transparent;
@@ -494,12 +578,16 @@
 
         .tree-prod-title {
             flex: 1;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
-            color: #E5E7EB;
+            color: #F3F4F6;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+        .tree-prod-title.unassigned {
+            color: var(--text-muted);
+            font-weight: 600;
         }
 
         /* Column 2: Assigned Extras */
@@ -667,7 +755,7 @@
 
         /* Column 3: Library Picker */
         .library-col {
-            width: 400px;
+            width: 435px;
             background-color: var(--surface-color);
             border-left: 2px solid var(--border-color);
             display: flex;
@@ -688,13 +776,20 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 13px 16px;
+            padding: 12px 14px;
             border-bottom: 1px solid var(--border-color);
             cursor: pointer;
             gap: 10px;
         }
         .lib-row:hover { background-color: rgba(255,255,255,0.03); }
         .lib-row.checked { background-color: rgba(59, 130, 246, 0.16); }
+
+        .lib-row-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
 
         .lib-assign-footer {
             padding: 14px 16px;
@@ -884,11 +979,16 @@
         <div class="tree-col">
             <div class="panel-header">
                 <span class="panel-header-title">1. Kies Categorie / Product</span>
-                <button class="btn-action" style="background: var(--border-color); padding: 8px 12px; font-size: 12px;" onclick="toggleExpandAllTree()">Alles Open/Dicht</button>
+                <button class="btn-action" style="background: var(--border-color); padding: 8px 12px; font-size: 12px;" onclick="toggleExpandAllTree()">Open / Dicht</button>
             </div>
             <div class="tree-filter-bar">
                 <input type="text" id="txtSearchTree" class="text-input" style="padding: 10px 12px; font-size: 15px;"
                     placeholder="Zoek categorie of product..." oninput="renderMenuTree()">
+                <div class="tree-assign-filter">
+                    <div class="tree-filter-btn active" id="treeFlt_all" onclick="setTreeAssignFilter('all')">Alle</div>
+                    <div class="tree-filter-btn" id="treeFlt_assigned" onclick="setTreeAssignFilter('assigned')">Met Extra's</div>
+                    <div class="tree-filter-btn" id="treeFlt_unassigned" onclick="setTreeAssignFilter('unassigned')">Zonder Extra's</div>
+                </div>
             </div>
             <div class="bulk-target-banner" id="bulkTargetBanner">
                 <span id="lblBulkTargetsCount">0 doelen aangevinkt</span>
@@ -931,7 +1031,7 @@
         <!-- Col 3: Library Picker & Assignment Options -->
         <div class="library-col">
             <div class="panel-header">
-                <span class="panel-header-title">3. Bibliotheek Toewijzen</span>
+                <span class="panel-header-title">3. Bibliotheek Extra's</span>
                 <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
                     <input type="checkbox" id="chkSelectAllLib" class="touch-chk" onchange="toggleSelectAllLibrary(this.checked)">
                     <span>Alles</span>
@@ -1110,8 +1210,9 @@
 
         // Tab 2 State
         let expandedCategoryIds = new Set();
+        let treeAssignFilter = 'all'; // 'all' | 'assigned' | 'unassigned'
         let activeTarget = { type: '', id: 0, parentCategoryId: 0, name: '' };
-        let bulkTargets = new Map(); // key: "category:1" or "product:5" -> { type, id, name }
+        let bulkTargets = new Map();
         let assignedItems = [];
         let selectedAssignedLinkIds = new Set();
         let selectedLibraryExtraIds = new Set();
@@ -1136,7 +1237,7 @@
         }
 
         // =========================================================
-        // INITIAL DATA RENDER
+        // INITIAL DATA & LIVE TREE REFRESH
         // =========================================================
         window.renderInitialData = function(payload) {
             extraTypes = payload.extraTypes || [];
@@ -1158,10 +1259,14 @@
             renderLibraryPicker();
             renderMenuTree();
 
-            // Auto-select first category in Tab 2 if nothing selected yet
             if (!activeTarget.type && menuTree.length > 0) {
                 selectMenuTarget('category', menuTree[0].id, 0, menuTree[0].name);
             }
+        };
+
+        window.updateMenuTree = function(updatedTree) {
+            menuTree = updatedTree || [];
+            renderMenuTree();
         };
 
         // =========================================================
@@ -1178,11 +1283,11 @@
 
                 row.innerHTML = `
                     <div class="type-info">
-                        <div class="type-name">${t.name}</div>
+                        <div class="type-name">${escapeHtml(t.name)}</div>
                         <div class="badge-row">
                             <span class="mini-badge ctrl">${CTRL_LABELS[t.control] || t.control}</span>
-                            <span class="mini-badge ${t.pos_enabled ? 'on' : ''}">${t.pos_enabled ? '✓ Kassa' : '✕ Kassa'}</span>
-                            <span class="mini-badge ${t.site_enabled ? 'on' : ''}">${t.site_enabled ? '✓ Web' : '✕ Web'}</span>
+                            <span class="chan-badge ${t.pos_enabled ? 'chan-kassa-on' : 'chan-off'}">${t.pos_enabled ? '✓ Kassa' : '✕ Kassa'}</span>
+                            <span class="chan-badge ${t.site_enabled ? 'chan-web-on' : 'chan-off'}">${t.site_enabled ? '✓ Web' : '✕ Web'}</span>
                             <span class="mini-badge">${t.item_count} items</span>
                         </div>
                     </div>
@@ -1282,7 +1387,6 @@
             sendHostMessage({ action: 'delete_extra_type', extraTypeId: activeExtraTypeId });
         }
 
-        // New Extra Type Modal
         function openNewTypeModal() {
             document.getElementById('newTypeName').value = '';
             newTypeState = { control: 'check', pos_enabled: true, site_enabled: true };
@@ -1328,7 +1432,6 @@
             closeModal('newTypeModal');
         }
 
-        // Extra Items inside Selected Type
         function renderTypeExtrasGrid() {
             const grid = document.getElementById('typeExtrasGrid');
             const q = document.getElementById('txtSearchTypeExtras').value.trim().toLowerCase();
@@ -1453,21 +1556,50 @@
         }
 
         // =========================================================
-        // TAB 2: MENU TREE & MULTI-TARGET SELECTION
+        // TAB 2: MENU TREE WITH CATEGORY & PRODUCT ASSIGNMENT BADGES
         // =========================================================
+        function setTreeAssignFilter(mode) {
+            treeAssignFilter = mode;
+            ['all', 'assigned', 'unassigned'].forEach(m => {
+                document.getElementById('treeFlt_' + m).classList.toggle('active', m === mode);
+            });
+            renderMenuTree();
+        }
+
         function renderMenuTree() {
             const container = document.getElementById('menuTreeContainer');
             const q = document.getElementById('txtSearchTree').value.trim().toLowerCase();
             container.innerHTML = '';
 
             menuTree.forEach(cat => {
-                const matchingProds = (cat.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
-                const catMatches = !q || cat.name.toLowerCase().includes(q);
-                if (!catMatches && matchingProds.length === 0) return;
+                const catExtraCnt = cat.cat_extra_count || 0;
+                const prodSummaryCnt = cat.prods_with_extras_count || 0;
+                const catHasAnyAssignment = catExtraCnt > 0 || prodSummaryCnt > 0;
+
+                const filteredProds = (cat.products || []).filter(p => {
+                    const pHasAny = (p.prod_extra_count || 0) > 0 || catExtraCnt > 0;
+                    if (treeAssignFilter === 'assigned' && !pHasAny) return false;
+                    if (treeAssignFilter === 'unassigned' && pHasAny) return false;
+                    if (q && !p.name.toLowerCase().includes(q) && !cat.name.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+
+                const catMatchesSearch = !q || cat.name.toLowerCase().includes(q);
+                if (treeAssignFilter === 'assigned' && !catHasAnyAssignment) return;
+                if (treeAssignFilter === 'unassigned' && catExtraCnt > 0 && filteredProds.length === 0) return;
+                if (!catMatchesSearch && filteredProds.length === 0) return;
 
                 const isExpanded = q.length > 0 || expandedCategoryIds.has(cat.id);
                 const catKey = `category:${cat.id}`;
                 const isCatActive = activeTarget.type === 'category' && activeTarget.id === cat.id;
+
+                let catBadgesHtml = '';
+                if (catExtraCnt > 0) {
+                    catBadgesHtml += `<span class="assign-pill assign-cat" title="${catExtraCnt} extra's op categorieniveau">Cat: ${catExtraCnt}</span>`;
+                }
+                if (prodSummaryCnt > 0) {
+                    catBadgesHtml += `<span class="assign-pill assign-prod-summary" title="${prodSummaryCnt} product(en) met eigen product-extra's">Prod: ${prodSummaryCnt}</span>`;
+                }
 
                 const block = document.createElement('div');
                 block.className = 'tree-cat-block';
@@ -1481,8 +1613,8 @@
                     <button class="btn-expand" onclick="event.stopPropagation(); toggleCategoryExpand(${cat.id})">
                         ${isExpanded ? '▾' : '▸'}
                     </button>
-                    <span class="tree-cat-title">${escapeHtml(cat.name)}</span>
-                    <span class="mini-badge">${(cat.products || []).length}</span>
+                    <span class="tree-cat-title ${!catHasAnyAssignment ? 'unassigned' : ''}" title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</span>
+                    <div class="tree-badges-wrap">${catBadgesHtml}</div>
                 `;
                 catRow.onclick = () => selectMenuTarget('category', cat.id, 0, cat.name);
                 block.appendChild(catRow);
@@ -1490,9 +1622,19 @@
                 const prodWrap = document.createElement('div');
                 prodWrap.className = `tree-prod-list ${isExpanded ? 'expanded' : ''}`;
 
-                (catMatches && !q ? cat.products : matchingProds).forEach(prod => {
+                filteredProds.forEach(prod => {
                     const prodKey = `product:${prod.id}`;
                     const isProdActive = activeTarget.type === 'product' && activeTarget.id === prod.id;
+                    const pDirectCnt = prod.prod_extra_count || 0;
+                    const pHasAny = pDirectCnt > 0 || catExtraCnt > 0;
+
+                    let prodBadgesHtml = '';
+                    if (pDirectCnt > 0) {
+                        prodBadgesHtml += `<span class="assign-pill assign-prod" title="${pDirectCnt} eigen product-extra's">Prod: ${pDirectCnt}</span>`;
+                    }
+                    if (catExtraCnt > 0) {
+                        prodBadgesHtml += `<span class="assign-pill assign-cat" title="${catExtraCnt} overgeërfd van categorie">Cat: ${catExtraCnt}</span>`;
+                    }
 
                     const pRow = document.createElement('div');
                     pRow.className = `tree-prod-row ${isProdActive ? 'active-target' : ''}`;
@@ -1500,7 +1642,8 @@
                         <input type="checkbox" class="touch-chk warn" ${bulkTargets.has(prodKey) ? 'checked' : ''}
                             onclick="event.stopPropagation()"
                             onchange="toggleBulkTarget('product', ${prod.id}, '${escapeJs(prod.name)}', this.checked)">
-                        <span class="tree-prod-title">${escapeHtml(prod.name)}</span>
+                        <span class="tree-prod-title ${!pHasAny ? 'unassigned' : ''}" title="${escapeHtml(prod.name)}">${escapeHtml(prod.name)}</span>
+                        <div class="tree-badges-wrap">${prodBadgesHtml}</div>
                     `;
                     pRow.onclick = () => selectMenuTarget('product', prod.id, cat.id, prod.name);
                     prodWrap.appendChild(pRow);
@@ -1602,7 +1745,6 @@
                 return;
             }
 
-            // Group by (isInherited + group key)
             const groupsMap = new Map();
             visible.forEach(item => {
                 const groupKey = item.isInherited
@@ -1635,7 +1777,7 @@
                     const parentCat = menuTree.find(c => c.id === activeTarget.parentCategoryId);
                     header.innerHTML = `
                         <div class="group-title-wrap">
-                            <span class="mini-badge">Overgeërfd van Categorie</span>
+                            <span class="assign-pill assign-cat">Overgeërfd van Categorie</span>
                             <span class="group-title">${escapeHtml(grp.typeName)} (${grp.rows.length})</span>
                             <span class="mini-badge">Gratis: ${grp.freeLimit}</span>
                         </div>
@@ -1770,7 +1912,6 @@
             selectedAssignedLinkIds.clear();
         }
 
-        // Bulk Price Modal for Assigned Extras
         function openBulkAssignedPriceModal() {
             if (selectedAssignedLinkIds.size === 0) return;
             document.getElementById('lblBulkAssignedCount').innerText = `${selectedAssignedLinkIds.size} Geselecteerd`;
@@ -1845,7 +1986,7 @@
         }
 
         // =========================================================
-        // TAB 2: RIGHT COLUMN LIBRARY PICKER
+        // TAB 2: RIGHT COLUMN LIBRARY PICKER (WITH KASSA / WEB STATUS)
         // =========================================================
         function populateLibraryTypeFilter() {
             const sel = document.getElementById('selLibTypeFilter');
@@ -1902,19 +2043,26 @@
                 const isChecked = selectedLibraryExtraIds.has(x.extra_id);
                 const alreadyLinked = assignedNamesSet.has(`${x.extra_type_id}:${x.name.toLowerCase()}`);
 
+                const kassaBadge = `<span class="chan-badge ${x.pos_enabled ? 'chan-kassa-on' : 'chan-off'}" title="${x.pos_enabled ? 'Actief op Kassa' : 'Uitgeschakeld op Kassa'}">${x.pos_enabled ? '✓ Kassa' : '✕ Kassa'}</span>`;
+                const webBadge = `<span class="chan-badge ${x.site_enabled ? 'chan-web-on' : 'chan-off'}" title="${x.site_enabled ? 'Actief op Website' : 'Uitgeschakeld op Website'}">${x.site_enabled ? '✓ Web' : '✕ Web'}</span>`;
+
                 const row = document.createElement('div');
                 row.className = `lib-row ${isChecked ? 'checked' : ''}`;
                 row.innerHTML = `
-                    <div style="display: flex; align-items: center; gap: 10px; overflow: hidden;">
+                    <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; flex: 1;">
                         <input type="checkbox" class="touch-chk" ${isChecked ? 'checked' : ''}
                             onclick="event.stopPropagation()"
                             onchange="toggleLibraryItem(${x.extra_id}, this.checked)">
                         <div style="overflow: hidden;">
-                            <div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(x.name)}</div>
+                            <div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</div>
                             <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">${escapeHtml(x.type_name)}</div>
                         </div>
                     </div>
-                    ${alreadyLinked ? '<span class="mini-badge on">Gekoppeld</span>' : ''}
+                    <div class="lib-row-right">
+                        ${kassaBadge}
+                        ${webBadge}
+                        ${alreadyLinked ? '<span class="mini-badge on">✓</span>' : ''}
+                    </div>
                 `;
                 row.onclick = () => toggleLibraryItem(x.extra_id, !selectedLibraryExtraIds.has(x.extra_id));
                 list.appendChild(row);
