@@ -124,12 +124,12 @@
         .touch-chk.warn { accent-color: var(--warning-color); }
 
         .btn-icon {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             background-color: var(--bg-color);
             color: var(--text-main);
             border: 2px solid var(--border-color);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 900;
             cursor: pointer;
             display: flex;
@@ -137,7 +137,13 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        .btn-icon:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-icon.sm {
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            border-width: 1px;
+        }
+        .btn-icon:disabled { opacity: 0.28; cursor: not-allowed; }
         .btn-icon:active:not(:disabled) { background-color: var(--primary-color); color: white; }
 
         .btn-action {
@@ -164,7 +170,6 @@
         .btn-muted { background-color: var(--border-color); color: var(--text-main); }
         .btn-action:disabled { opacity: 0.35; cursor: not-allowed; }
 
-        /* Uniform 54px top header across all 3 columns */
         .panel-header {
             height: 54px;
             padding: 0 16px;
@@ -419,7 +424,7 @@
         }
 
         /* =========================================================
-           COLUMN 2: ASSIGNED EXTRAS ON SELECTED TARGET
+           COLUMN 2: COLLAPSIBLE & SORTABLE ASSIGNED EXTRAS
            ========================================================= */
         .assigned-col {
             flex: 1;
@@ -436,10 +441,19 @@
             background-color: var(--surface-alt);
             border-bottom: 2px solid var(--border-color);
             display: flex;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
             overflow: hidden;
             flex-shrink: 0;
+        }
+
+        .assigned-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .target-badge-type {
@@ -484,10 +498,10 @@
         .assigned-groups-scroll {
             flex: 1;
             overflow-y: auto;
-            padding: 16px 18px;
+            padding: 14px 18px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 12px;
         }
 
         .group-card {
@@ -500,20 +514,26 @@
         }
 
         .group-card-header {
-            padding: 10px 16px;
+            padding: 10px 14px;
             background-color: var(--bg-color);
-            border-bottom: 2px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .group-card:not(.collapsed) .group-card-header {
+            border-bottom: 2px solid var(--border-color);
+        }
+        .group-card-header:hover {
+            background-color: #161F30;
         }
 
         .group-title-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .group-title {
@@ -521,15 +541,32 @@
             font-weight: 900;
             text-transform: uppercase;
             color: var(--primary-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .group-card.inherited .group-title { color: var(--text-muted); }
+
+        .group-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .group-card-body {
+            display: block;
+        }
+        .group-card.collapsed .group-card-body {
+            display: none;
+        }
 
         .free-stepper {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             background-color: var(--surface-color);
-            padding: 4px 10px;
+            padding: 3px 9px;
             border: 1px solid var(--border-color);
         }
         .free-stepper span.lbl {
@@ -539,20 +576,20 @@
             text-transform: uppercase;
         }
         .btn-step {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             background-color: var(--bg-color);
             color: white;
             border: 1px solid var(--border-color);
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 900;
             cursor: pointer;
         }
         .btn-step:active { background-color: var(--primary-color); }
         .free-val {
-            min-width: 26px;
+            min-width: 24px;
             text-align: center;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
             color: var(--warning-color);
         }
@@ -561,9 +598,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 16px;
+            padding: 9px 14px;
             border-bottom: 1px solid var(--border-color);
-            gap: 12px;
+            gap: 10px;
         }
         .assigned-row:last-child { border-bottom: none; }
         .assigned-row.selected { background-color: rgba(245, 158, 11, 0.12); }
@@ -571,9 +608,15 @@
         .assigned-row-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex: 1;
             min-width: 0;
+        }
+
+        .row-sort-pair {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
         }
 
         .inline-price-box {
@@ -581,7 +624,7 @@
             align-items: center;
             background-color: var(--bg-color);
             border: 2px solid var(--border-color);
-            width: 120px;
+            width: 118px;
             padding: 0 10px;
         }
         .inline-price-box:focus-within { border-color: var(--primary-color); }
@@ -593,11 +636,11 @@
         .inline-price-input {
             width: 100%;
             min-width: 0;
-            padding: 9px 0;
+            padding: 8px 0;
             background: transparent;
             border: none;
             color: var(--success-color);
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 900;
             outline: none;
             user-select: text;
@@ -655,11 +698,23 @@
             align-items: center;
         }
 
+        /* "Selecteer Alles" bar directly on top of the extra items list */
+        .lib-list-header {
+            padding: 9px 14px;
+            background-color: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
         .lib-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 11px 14px;
+            padding: 10px 14px;
             border-bottom: 1px solid var(--border-color);
             cursor: pointer;
             gap: 8px;
@@ -706,7 +761,7 @@
         }
 
         /* =========================================================
-           MODALS (INCLUDING 2-PANE EXTRA TYPES MANAGER)
+           MODALS
            ========================================================= */
         .modal-overlay {
             position: fixed;
@@ -921,11 +976,14 @@
             <div class="scroll-list" id="menuTreeContainer"></div>
         </div>
 
-        <!-- COLUMN 2: ASSIGNED EXTRAS ON SELECTED TARGET -->
+        <!-- COLUMN 2: COLLAPSIBLE & SORTABLE ASSIGNED EXTRAS -->
         <div class="assigned-col">
             <div class="assigned-header">
-                <span class="target-badge-type" id="lblActiveTargetBadge">SELECTEER</span>
-                <span class="target-title-text" id="lblActiveTargetName">Kies links een categorie of product</span>
+                <div class="assigned-header-left">
+                    <span class="target-badge-type" id="lblActiveTargetBadge">SELECTEER</span>
+                    <span class="target-title-text" id="lblActiveTargetName">Kies links een categorie of product</span>
+                </div>
+                <button class="btn-action btn-muted" style="padding: 7px 12px; font-size: 12px;" onclick="toggleCollapseAllAssignedGroups()">Groepen Open / Dicht</button>
             </div>
 
             <div class="assigned-toolbar">
@@ -950,14 +1008,6 @@
         <div class="library-col">
             <div class="panel-header">
                 <span class="panel-header-title">3. Extra Bibliotheek</span>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <button class="btn-action btn-danger" id="btnDeleteLibSelected" style="display: none; padding: 6px 10px; font-size: 12px;"
-                        onclick="openDeleteLibraryConfirmModal()">🗑 Verwijder (0)</button>
-                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
-                        <input type="checkbox" id="chkSelectAllLib" class="touch-chk" onchange="toggleSelectAllLibrary(this.checked)">
-                        <span>Alles</span>
-                    </label>
-                </div>
             </div>
 
             <div class="lib-controls-box">
@@ -967,7 +1017,7 @@
                     <button class="btn-action btn-purple" style="padding: 10px 14px;" title="Extra Types Beheren" onclick="openTypesManagerModal()">⚙ Types</button>
                 </div>
 
-                <!-- Inline Create Extra (or Bulk Paste) Without Leaving Screen -->
+                <!-- Inline Create Extra (or Bulk Paste) -->
                 <div class="quick-create-box">
                     <div class="quick-create-top">
                         <span class="field-lbl" id="lblQuickCreateTarget">Nieuwe extra toevoegen</span>
@@ -988,6 +1038,16 @@
                     placeholder="Zoek bestaande extra in bibliotheek..." oninput="renderLibraryPicker()">
             </div>
 
+            <!-- "Selecteer Alles" bar directly above the extra items list -->
+            <div class="lib-list-header">
+                <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 900; cursor: pointer; text-transform: uppercase; color: var(--text-muted);">
+                    <input type="checkbox" id="chkSelectAllLib" class="touch-chk" onchange="toggleSelectAllLibrary(this.checked)">
+                    <span id="lblSelectAllLib">Selecteer alles</span>
+                </label>
+                <button class="btn-action btn-danger" id="btnDeleteLibSelected" style="display: none; padding: 6px 10px; font-size: 12px;"
+                    onclick="openDeleteLibraryConfirmModal()">🗑 Verwijder (0)</button>
+            </div>
+
             <div class="scroll-list" id="libraryPickerList"></div>
 
             <!-- Assignment Pricing & Action Footer -->
@@ -1003,7 +1063,8 @@
                     </div>
                 </div>
 
-                <div class="field-col" id="groupNameFieldWrap">
+                <!-- Visible ONLY when Product level (or bulk product target) is selected -->
+                <div class="field-col" id="groupNameFieldWrap" style="display: none;">
                     <span class="field-lbl">Groep / Lijnnaam (voor Product)</span>
                     <input type="text" id="txtAssignGroupName" class="text-input" style="padding: 9px 10px;" placeholder="bv. Sauzen, Keuze vlees...">
                 </div>
@@ -1028,7 +1089,6 @@
                 <button class="btn-action btn-danger" style="padding: 8px 16px;" onclick="closeModal('typesManagerModal')">✖ Sluiten</button>
             </div>
             <div class="types-modal-split">
-                <!-- Left: List of Extra Types + Reorder + New button -->
                 <div class="types-modal-left">
                     <div class="panel-header">
                         <span class="panel-header-title" id="lblModalTypesCount">Types (0)</span>
@@ -1037,7 +1097,6 @@
                     <div class="scroll-list" id="modalTypesList"></div>
                 </div>
 
-                <!-- Right: Create / Edit Form for Selected Extra Type -->
                 <div class="types-modal-right">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                         <span style="font-size: 19px; font-weight: 900; text-transform: uppercase;" id="lblTypeEditorMode">Type Bewerken</span>
@@ -1080,7 +1139,7 @@
     </div>
 
     <!-- =========================================================
-         MODAL 2: BULK PASTE EXTRA ITEMS (+ OPTIONAL DIRECT ASSIGN)
+         MODAL 2: BULK PASTE EXTRA ITEMS
          ========================================================= -->
     <div class="modal-overlay" id="bulkPasteExtrasModal">
         <div class="modal-card">
@@ -1196,6 +1255,9 @@
 
         // Menu Tree & Center State
         let expandedCategoryIds = new Set();
+        let collapsedAssignedGroupKeys = new Set();
+        let currentRenderedGroupKeys = [];
+        let currentEditableGroups = [];
         let treeAssignFilter = 'all';
         let activeTarget = { type: '', id: 0, parentCategoryId: 0, name: '' };
         let bulkTargets = new Map();
@@ -1255,6 +1317,8 @@
 
             if (!activeTarget.type && menuTree.length > 0) {
                 selectMenuTarget('category', menuTree[0].id, 0, menuTree[0].name);
+            } else {
+                syncGroupNameFieldVisibility();
             }
         };
 
@@ -1262,6 +1326,13 @@
             menuTree = updatedTree || [];
             renderMenuTree();
         };
+
+        // Show "Groep / Lijnnaam (voor Product)" ONLY when product level is active or checked
+        function syncGroupNameFieldVisibility() {
+            const hasProductInBulk = Array.from(bulkTargets.values()).some(t => t.type === 'product');
+            const showProductGroupInput = (activeTarget.type === 'product') || hasProductInBulk;
+            document.getElementById('groupNameFieldWrap').style.display = showProductGroupInput ? 'flex' : 'none';
+        }
 
         // =========================================================
         // COLUMN 1: MENU TREE WITH ASSIGNMENT BADGES
@@ -1381,11 +1452,13 @@
             if (checked) bulkTargets.set(key, { type, id, name });
             else bulkTargets.delete(key);
             updateBulkTargetsUI();
+            syncGroupNameFieldVisibility();
         }
 
         function clearBulkTargets() {
             bulkTargets.clear();
             renderMenuTree();
+            syncGroupNameFieldVisibility();
         }
 
         function updateBulkTargetsUI() {
@@ -1399,16 +1472,19 @@
         }
 
         function selectMenuTarget(type, id, parentCategoryId, name) {
+            const isDifferentTarget = activeTarget.type !== type || activeTarget.id !== id;
             activeTarget = { type, id, parentCategoryId, name };
             selectedAssignedLinkIds.clear();
+            if (isDifferentTarget) {
+                collapsedAssignedGroupKeys.clear();
+            }
 
             const badge = document.getElementById('lblActiveTargetBadge');
             badge.innerText = type === 'category' ? 'CATEGORIE' : 'PRODUCT';
             badge.className = `target-badge-type ${type === 'product' ? 'prod' : ''}`;
             document.getElementById('lblActiveTargetName').innerText = name;
 
-            document.getElementById('groupNameFieldWrap').style.opacity = type === 'product' ? '1' : '0.65';
-
+            syncGroupNameFieldVisibility();
             renderMenuTree();
             sendHostMessage({
                 action: 'select_menu_target',
@@ -1419,7 +1495,7 @@
         }
 
         // =========================================================
-        // COLUMN 2: ASSIGNED EXTRAS & FREE LIMIT STEPPERS
+        // COLUMN 2: COLLAPSIBLE & SORTABLE ASSIGNED EXTRAS
         // =========================================================
         window.renderAssignedExtras = function(payload) {
             assignedItems = payload.items || [];
@@ -1430,9 +1506,27 @@
             renderLibraryPicker();
         };
 
+        function toggleAssignedGroupCollapse(groupKey) {
+            if (collapsedAssignedGroupKeys.has(groupKey)) collapsedAssignedGroupKeys.delete(groupKey);
+            else collapsedAssignedGroupKeys.add(groupKey);
+            renderAssignedGroups();
+        }
+
+        function toggleCollapseAllAssignedGroups() {
+            if (currentRenderedGroupKeys.length === 0) return;
+            const allCollapsed = currentRenderedGroupKeys.every(k => collapsedAssignedGroupKeys.has(k));
+            if (allCollapsed) {
+                collapsedAssignedGroupKeys.clear();
+            } else {
+                currentRenderedGroupKeys.forEach(k => collapsedAssignedGroupKeys.add(k));
+            }
+            renderAssignedGroups();
+        }
+
         function renderAssignedGroups() {
             const container = document.getElementById('assignedGroupsContainer');
             const q = document.getElementById('txtSearchAssigned').value.trim().toLowerCase();
+            const isSearchActive = q.length > 0;
             container.innerHTML = '';
 
             const editableItems = assignedItems.filter(x => !x.isInherited);
@@ -1450,6 +1544,8 @@
             const visible = assignedItems.filter(x => !q || `${x.typeName} ${x.extraName}`.toLowerCase().includes(q));
 
             if (visible.length === 0) {
+                currentRenderedGroupKeys = [];
+                currentEditableGroups = [];
                 container.innerHTML = `
                     <div style="text-align: center; padding: 55px 20px; color: var(--text-muted); font-weight: 700; line-height: 1.6;">
                         Geen extra's gekoppeld aan <b>${escapeHtml(activeTarget.name || 'deze selectie')}</b>.<br>
@@ -1463,15 +1559,17 @@
                 const groupKey = item.isInherited
                     ? `inh_${item.extraTypeId}_${item.typeName}`
                     : (activeTarget.type === 'category'
-                        ? `cat_${item.extraTypeId}_${item.typeName}`
-                        : `prod_${item.productExtraLineId || 0}_${item.typeName}`);
+                        ? `cat_${item.extraTypeId}`
+                        : `prod_${item.productExtraLineId || item.typeName}`);
 
                 if (!groupsMap.has(groupKey)) {
                     groupsMap.set(groupKey, {
+                        groupKey: groupKey,
                         isInherited: item.isInherited,
                         typeName: item.typeName,
                         extraTypeId: item.extraTypeId,
                         productExtraLineId: item.productExtraLineId,
+                        sortGroupId: activeTarget.type === 'category' ? item.extraTypeId : (item.productExtraLineId || 0),
                         freeLimit: item.freeLimit || 0,
                         rows: []
                     });
@@ -1479,44 +1577,73 @@
                 groupsMap.get(groupKey).rows.push(item);
             });
 
-            groupsMap.forEach(grp => {
+            const allGroups = Array.from(groupsMap.values());
+            currentRenderedGroupKeys = allGroups.map(g => g.groupKey);
+            currentEditableGroups = allGroups.filter(g => !g.isInherited && g.sortGroupId > 0);
+
+            allGroups.forEach(grp => {
+                const isCollapsed = !isSearchActive && collapsedAssignedGroupKeys.has(grp.groupKey);
                 const card = document.createElement('div');
-                card.className = `group-card ${grp.isInherited ? 'inherited' : ''}`;
+                card.className = `group-card ${grp.isInherited ? 'inherited' : ''} ${isCollapsed ? 'collapsed' : ''}`;
 
                 const header = document.createElement('div');
                 header.className = 'group-card-header';
+                header.onclick = () => toggleAssignedGroupCollapse(grp.groupKey);
 
                 if (grp.isInherited) {
                     const parentCat = menuTree.find(c => c.id === activeTarget.parentCategoryId);
                     header.innerHTML = `
                         <div class="group-title-wrap">
-                            <span class="assign-pill assign-cat">Overgeërfd van Categorie</span>
+                            <button class="btn-expand" onclick="event.stopPropagation(); toggleAssignedGroupCollapse('${escapeJs(grp.groupKey)}')">
+                                ${isCollapsed ? '▸' : '▾'}
+                            </button>
+                            <span class="assign-pill assign-cat">Overgeërfd</span>
                             <span class="group-title">${escapeHtml(grp.typeName)} (${grp.rows.length})</span>
                             <span class="mini-badge">Gratis: ${grp.freeLimit}</span>
                         </div>
-                        <button class="btn-action btn-primary" style="padding: 7px 12px; font-size: 12px;"
-                            onclick="jumpToParentCategory()">➔ Bewerk op ${escapeHtml(parentCat ? parentCat.name : 'Categorie')}</button>
+                        <div class="group-header-right" onclick="event.stopPropagation()">
+                            <button class="btn-action btn-primary" style="padding: 7px 12px; font-size: 12px;"
+                                onclick="jumpToParentCategory()">➔ Bewerk op ${escapeHtml(parentCat ? parentCat.name : 'Categorie')}</button>
+                        </div>
                     `;
                 } else {
                     const allGrpSelected = grp.rows.every(r => selectedAssignedLinkIds.has(r.linkId));
+                    const editIdx = currentEditableGroups.findIndex(g => g.groupKey === grp.groupKey);
+                    const canMoveGrpUp = !isSearchActive && editIdx > 0;
+                    const canMoveGrpDown = !isSearchActive && editIdx >= 0 && editIdx < currentEditableGroups.length - 1;
+
                     header.innerHTML = `
                         <div class="group-title-wrap">
+                            <button class="btn-expand" title="Klap groep in/uit"
+                                onclick="event.stopPropagation(); toggleAssignedGroupCollapse('${escapeJs(grp.groupKey)}')">
+                                ${isCollapsed ? '▸' : '▾'}
+                            </button>
                             <input type="checkbox" class="touch-chk warn" ${allGrpSelected ? 'checked' : ''}
                                 title="Selecteer hele groep"
+                                onclick="event.stopPropagation()"
                                 onchange="toggleSelectAssignedGroup(${JSON.stringify(grp.rows.map(r => r.linkId))}, this.checked)">
                             <span class="group-title">${escapeHtml(grp.typeName)} (${grp.rows.length})</span>
                         </div>
-                        <div class="free-stepper">
-                            <span class="lbl">Gratis:</span>
-                            <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit - 1})">−</button>
-                            <span class="free-val">${grp.freeLimit}</span>
-                            <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit + 1})">+</button>
+                        <div class="group-header-right" onclick="event.stopPropagation()">
+                            <div class="free-stepper">
+                                <span class="lbl">Gratis:</span>
+                                <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit - 1})">−</button>
+                                <span class="free-val">${grp.freeLimit}</span>
+                                <button class="btn-step" onclick="changeGroupFreeLimit(${grp.extraTypeId}, ${grp.productExtraLineId ?? 'null'}, ${grp.freeLimit + 1})">+</button>
+                            </div>
+                            <button class="btn-icon" title="Groep omhoog" ${!canMoveGrpUp ? 'disabled' : ''}
+                                onclick="moveAssignedGroup(${editIdx}, -1)">▲</button>
+                            <button class="btn-icon" title="Groep omlaag" ${!canMoveGrpDown ? 'disabled' : ''}
+                                onclick="moveAssignedGroup(${editIdx}, 1)">▼</button>
                         </div>
                     `;
                 }
                 card.appendChild(header);
 
-                grp.rows.forEach(r => {
+                const body = document.createElement('div');
+                body.className = 'group-card-body';
+
+                grp.rows.forEach((r, rIdx) => {
                     const row = document.createElement('div');
                     const isSel = selectedAssignedLinkIds.has(r.linkId);
                     row.className = `assigned-row ${isSel ? 'selected' : ''}`;
@@ -1529,13 +1656,23 @@
                             <span style="font-weight: 900; color: var(--text-muted);">€ ${r.price.toFixed(2)}</span>
                         `;
                     } else {
+                        const canItemUp = !isSearchActive && rIdx > 0;
+                        const canItemDown = !isSearchActive && rIdx < grp.rows.length - 1;
+                        const groupLinkIdsJson = JSON.stringify(grp.rows.map(item => item.linkId));
+
                         row.innerHTML = `
                             <div class="assigned-row-left">
                                 <input type="checkbox" class="touch-chk warn" ${isSel ? 'checked' : ''}
                                     onchange="toggleAssignedRow(${r.linkId}, this.checked)">
-                                <span style="font-size: 17px; font-weight: 800;">${escapeHtml(r.extraName)}</span>
+                                <div class="row-sort-pair">
+                                    <button class="btn-icon sm" title="Extra omhoog" ${!canItemUp ? 'disabled' : ''}
+                                        onclick="moveAssignedItemInGroup(${groupLinkIdsJson}, ${rIdx}, -1)">▲</button>
+                                    <button class="btn-icon sm" title="Extra omlaag" ${!canItemDown ? 'disabled' : ''}
+                                        onclick="moveAssignedItemInGroup(${groupLinkIdsJson}, ${rIdx}, 1)">▼</button>
+                                </div>
+                                <span style="font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(r.extraName)}</span>
                             </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                                 <div class="inline-price-box">
                                     <span>€</span>
                                     <input type="number" step="0.05" min="0" class="inline-price-input"
@@ -1547,10 +1684,43 @@
                             </div>
                         `;
                     }
-                    card.appendChild(row);
+                    body.appendChild(row);
                 });
 
+                card.appendChild(body);
                 container.appendChild(card);
+            });
+        }
+
+        function moveAssignedGroup(editableGroupIndex, direction) {
+            const targetIdx = editableGroupIndex + direction;
+            if (targetIdx < 0 || targetIdx >= currentEditableGroups.length) return;
+
+            const copy = [...currentEditableGroups];
+            const [moved] = copy.splice(editableGroupIndex, 1);
+            copy.splice(targetIdx, 0, moved);
+
+            sendHostMessage({
+                action: 'reorder_assigned_groups',
+                targetType: activeTarget.type,
+                targetId: activeTarget.id,
+                orderedGroupIds: copy.map(g => g.sortGroupId)
+            });
+        }
+
+        function moveAssignedItemInGroup(groupLinkIds, itemIndex, direction) {
+            const targetIdx = itemIndex + direction;
+            if (targetIdx < 0 || targetIdx >= groupLinkIds.length) return;
+
+            const copy = [...groupLinkIds];
+            const [moved] = copy.splice(itemIndex, 1);
+            copy.splice(targetIdx, 0, moved);
+
+            sendHostMessage({
+                action: 'reorder_assigned_items',
+                targetType: activeTarget.type,
+                targetId: activeTarget.id,
+                orderedLinkIds: copy
             });
         }
 
@@ -1769,6 +1939,8 @@
 
             document.getElementById('chkSelectAllLib').checked =
                 filtered.length > 0 && filtered.every(x => selectedLibraryExtraIds.has(x.extra_id));
+            document.getElementById('lblSelectAllLib').innerText =
+                `Selecteer alles (${filtered.length})`;
 
             const delLibBtn = document.getElementById('btnDeleteLibSelected');
             delLibBtn.style.display = selectedLibraryExtraIds.size > 0 ? 'block' : 'none';
