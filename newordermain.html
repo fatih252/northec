@@ -450,6 +450,10 @@
             cursor: pointer;
         }
         .btn-online-pay:active { opacity: 0.85; }
+        .btn-online-pay:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
 
         .online-pay-card {
             width: 720px;
@@ -1400,6 +1404,7 @@
             const isBancontact = (methodName || '').toLowerCase().includes('bancontact');
             btn.style.display = isBancontact ? 'block' : 'none';
             if (isBancontact) {
+                btn.disabled = false;
                 btn.style.backgroundColor = '#8B5CF6';
                 btn.innerText = '📱 Online Betaling Starten (QR)';
             }
@@ -1454,6 +1459,7 @@
                 btnClose.style.backgroundColor = 'var(--success-color)';
                 btnClose.innerText = 'Verder gaan';
                 if (btnStart) {
+                    btnStart.disabled = true;
                     btnStart.style.backgroundColor = '#10B981';
                     btnStart.innerText = '✓ Online Betaling Geslaagd';
                 }
@@ -1466,6 +1472,7 @@
                 btnClose.style.backgroundColor = 'var(--danger-color)';
                 btnClose.innerText = 'Annuleren';
                 if (btnStart) {
+                    btnStart.disabled = false;
                     btnStart.style.backgroundColor = '#EF4444';
                     btnStart.innerText = '✕ Geannuleerd — Opnieuw Proberen';
                 }
