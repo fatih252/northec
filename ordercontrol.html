@@ -504,7 +504,7 @@
             border-bottom: none;
         }
 
-        /* --- COMPACT PRINT MODALS (QUARTERLY & Z-REPORT) --- */
+        /* --- COMPACT PRINT MODALS (QUARTERLY & RAPORT PRINT) --- */
         .print-modal-card {
             background-color: var(--surface-color);
             border: 2px solid var(--border-color);
@@ -656,8 +656,8 @@
 
         <div class="header-actions">
             <button class="btn-top btn-ontvangsten" onclick="openOntvangstenModal()">🧾 Ontvangsten</button>
-            <button class="btn-top btn-quarter" onclick="openQuarterPrintModal()">🖨 Kwartaal</button>
-            <button class="btn-top btn-raport" onclick="openZReportPrintModal()">🖨 Raport print</button>
+            <button class="btn-top btn-quarter" onclick="openQuarterPrintModal()">🖨 Kwartaal print</button>
+            <button class="btn-top btn-raport" onclick="openReportPrintModal()">🖨 Raport print</button>
             <button class="btn-top btn-stats-toggle" id="btnToggleStats" onclick="toggleStatsPanel()">📊 Statistieken</button>
             <button class="btn-top btn-export" onclick="exportVisible()">⬇ Exporteer Excel</button>
             <button class="btn-top btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ Sluiten</button>
@@ -751,7 +751,7 @@
     </div>
 
     <!-- =========================================================
-         MODAL 1: ONTVANGSTEN (JOURNAL VIEW) POPUP
+         MODAL 1: ONTVANGSTEN POPUP
          ========================================================= -->
     <div class="modal-overlay" id="ontvangstenModal">
         <div class="ontvangsten-card">
@@ -818,12 +818,12 @@
     </div>
 
     <!-- =========================================================
-         MODAL 2: QUARTERLY REPORT PRINT (CURRENT YEAR & 2 PREV)
+         MODAL 2: KWARTAAL PRINT (CURRENT YEAR & 2 PREV)
          ========================================================= -->
     <div class="modal-overlay" id="quarterPrintModal">
         <div class="print-modal-card">
             <div class="ontvangsten-header">
-                <span class="ontvangsten-title">🖨 Kwartaal Overzicht Printen</span>
+                <span class="ontvangsten-title">🖨 Kwartaal Print</span>
                 <button class="btn-top btn-close" style="padding: 8px 14px; font-size: 13px;" onclick="closeQuarterPrintModal()">✖</button>
             </div>
 
@@ -834,48 +834,48 @@
 
             <div class="print-modal-footer">
                 <button class="btn-modal-action" style="background-color: var(--border-color);" onclick="closeQuarterPrintModal()">Annuleren</button>
-                <button class="btn-modal-action" style="background-color: var(--teal-color);" onclick="confirmQuarterPrint()">🖨 Print Kwartaal</button>
+                <button class="btn-modal-action" style="background-color: var(--teal-color);" onclick="confirmQuarterPrint()">🖨 Kwartaal Print</button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL 3: RAPORT PRINT (Z-REPORT: TODAY / WEEK / MONTH / CUSTOM)
+         MODAL 3: RAPORT PRINT (TODAY / WEEK / MONTH / CUSTOM)
          ========================================================= -->
-    <div class="modal-overlay" id="zReportPrintModal">
+    <div class="modal-overlay" id="reportPrintModal">
         <div class="print-modal-card">
             <div class="ontvangsten-header">
-                <span class="ontvangsten-title">🖨 Raport Print (Z-Rapport)</span>
-                <button class="btn-top btn-close" style="padding: 8px 14px; font-size: 13px;" onclick="closeZReportPrintModal()">✖</button>
+                <span class="ontvangsten-title">🖨 Raport Print</span>
+                <button class="btn-top btn-close" style="padding: 8px 14px; font-size: 13px;" onclick="closeReportPrintModal()">✖</button>
             </div>
 
             <div class="print-modal-body">
                 <div class="print-modal-sub">Kies een periode:</div>
 
                 <div class="period-choice-grid">
-                    <div class="choice-tile active" id="zOpt_today" onclick="selectZReportPeriod('today')">Vandaag</div>
-                    <div class="choice-tile" id="zOpt_week" onclick="selectZReportPeriod('week')">Deze Week</div>
-                    <div class="choice-tile" id="zOpt_month" onclick="selectZReportPeriod('month')">Deze Maand</div>
-                    <div class="choice-tile" id="zOpt_custom" onclick="selectZReportPeriod('custom')">Aangepaste Datum</div>
+                    <div class="choice-tile active" id="rOpt_today" onclick="selectReportPeriod('today')">Vandaag</div>
+                    <div class="choice-tile" id="rOpt_week" onclick="selectReportPeriod('week')">Deze Week</div>
+                    <div class="choice-tile" id="rOpt_month" onclick="selectReportPeriod('month')">Deze Maand</div>
+                    <div class="choice-tile" id="rOpt_custom" onclick="selectReportPeriod('custom')">Aangepaste Datum</div>
                 </div>
 
                 <div class="custom-date-box">
                     <div class="custom-date-row">
                         <div class="custom-date-field">
                             <label>Van Datum</label>
-                            <input type="date" id="dtZReportStart" class="date-input" onchange="onZReportManualDateChange()">
+                            <input type="date" id="dtReportStart" class="date-input" onchange="onReportManualDateChange()">
                         </div>
                         <div class="custom-date-field">
                             <label>Tot Datum</label>
-                            <input type="date" id="dtZReportEnd" class="date-input" onchange="onZReportManualDateChange()">
+                            <input type="date" id="dtReportEnd" class="date-input" onchange="onReportManualDateChange()">
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="print-modal-footer">
-                <button class="btn-modal-action" style="background-color: var(--border-color);" onclick="closeZReportPrintModal()">Annuleren</button>
-                <button class="btn-modal-action" style="background-color: var(--success-color);" onclick="confirmZReportPrint()">🖨 Raport Print</button>
+                <button class="btn-modal-action" style="background-color: var(--border-color);" onclick="closeReportPrintModal()">Annuleren</button>
+                <button class="btn-modal-action" style="background-color: var(--success-color);" onclick="confirmReportPrint()">🖨 Raport Print</button>
             </div>
         </div>
     </div>
@@ -901,7 +901,7 @@
 
         // Print Modals State
         let selectedQuarterYear = new Date().getFullYear();
-        let selectedZReportMode = 'today';
+        let selectedReportMode = 'today';
 
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.addEventListener('DOMContentLoaded', () => {
@@ -1275,7 +1275,7 @@
         }
 
         // =========================================================
-        // MODAL 1: ONTVANGSTEN (JOURNAL VIEW) LOGIC
+        // MODAL 1: ONTVANGSTEN LOGIC
         // =========================================================
         function openOntvangstenModal() {
             const s = document.getElementById('dtStart').value;
@@ -1454,7 +1454,7 @@
         }
 
         // =========================================================
-        // MODAL 2: QUARTERLY REPORT PRINT (CURRENT YEAR & 2 PREV)
+        // MODAL 2: KWARTAAL PRINT (CURRENT YEAR & 2 PREV)
         // =========================================================
         function openQuarterPrintModal() {
             const currentYear = getEffectiveBusinessNow().getFullYear();
@@ -1492,55 +1492,55 @@
         }
 
         // =========================================================
-        // MODAL 3: RAPORT PRINT (Z-REPORT)
+        // MODAL 3: RAPORT PRINT
         // =========================================================
-        function openZReportPrintModal() {
-            selectZReportPeriod('today');
-            document.getElementById('zReportPrintModal').style.display = 'flex';
+        function openReportPrintModal() {
+            selectReportPeriod('today');
+            document.getElementById('reportPrintModal').style.display = 'flex';
         }
 
-        function closeZReportPrintModal() {
-            document.getElementById('zReportPrintModal').style.display = 'none';
+        function closeReportPrintModal() {
+            document.getElementById('reportPrintModal').style.display = 'none';
         }
 
-        function selectZReportPeriod(mode) {
-            selectedZReportMode = mode;
+        function selectReportPeriod(mode) {
+            selectedReportMode = mode;
             ['today', 'week', 'month', 'custom'].forEach(m => {
-                document.getElementById('zOpt_' + m).classList.toggle('active', m === mode);
+                document.getElementById('rOpt_' + m).classList.toggle('active', m === mode);
             });
 
             if (mode !== 'custom') {
                 const range = getPresetDates(mode);
                 if (range) {
-                    document.getElementById('dtZReportStart').value = range.start;
-                    document.getElementById('dtZReportEnd').value = range.end;
+                    document.getElementById('dtReportStart').value = range.start;
+                    document.getElementById('dtReportEnd').value = range.end;
                 }
             } else {
-                document.getElementById('dtZReportStart').focus();
+                document.getElementById('dtReportStart').focus();
             }
         }
 
-        function onZReportManualDateChange() {
-            const s = document.getElementById('dtZReportStart').value;
-            const e = document.getElementById('dtZReportEnd').value;
+        function onReportManualDateChange() {
+            const s = document.getElementById('dtReportStart').value;
+            const e = document.getElementById('dtReportEnd').value;
 
             const t = getPresetDates('today');
             const w = getPresetDates('week');
             const m = getPresetDates('month');
 
-            if (s === t.start && e === t.end) selectedZReportMode = 'today';
-            else if (s === w.start && e === w.end) selectedZReportMode = 'week';
-            else if (s === m.start && e === m.end) selectedZReportMode = 'month';
-            else selectedZReportMode = 'custom';
+            if (s === t.start && e === t.end) selectedReportMode = 'today';
+            else if (s === w.start && e === w.end) selectedReportMode = 'week';
+            else if (s === m.start && e === m.end) selectedReportMode = 'month';
+            else selectedReportMode = 'custom';
 
             ['today', 'week', 'month', 'custom'].forEach(k => {
-                document.getElementById('zOpt_' + k).classList.toggle('active', k === selectedZReportMode);
+                document.getElementById('rOpt_' + k).classList.toggle('active', k === selectedReportMode);
             });
         }
 
-        function confirmZReportPrint() {
-            const s = document.getElementById('dtZReportStart').value;
-            const e = document.getElementById('dtZReportEnd').value;
+        function confirmReportPrint() {
+            const s = document.getElementById('dtReportStart').value;
+            const e = document.getElementById('dtReportEnd').value;
             if (!s || !e) {
                 window.showToast('Selecteer een geldige start- en einddatum.', true);
                 return;
@@ -1548,11 +1548,11 @@
 
             sendHostMessage({
                 action: 'print_zreport',
-                periodMode: selectedZReportMode,
+                periodMode: selectedReportMode,
                 startDate: s,
                 endDate: e
             });
-            closeZReportPrintModal();
+            closeReportPrintModal();
         }
 
         // =========================================================
@@ -1569,7 +1569,7 @@
         window.addEventListener('keydown', e => {
             const openModals = [
                 { id: 'quarterPrintModal', close: closeQuarterPrintModal },
-                { id: 'zReportPrintModal', close: closeZReportPrintModal },
+                { id: 'reportPrintModal', close: closeReportPrintModal },
                 { id: 'ontvangstenModal', close: closeOntvangstenModal }
             ];
 
