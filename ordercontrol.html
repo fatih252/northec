@@ -15,6 +15,10 @@
             --success-active: #059669;
             --warning-color: #F59E0B;
             --warning-active: #D97706;
+            --teal-color: #0EA5E9;
+            --teal-active: #0284C7;
+            --indigo-color: #6366F1;
+            --indigo-active: #4F46E5;
             --purple-color: #8B5CF6;
             --danger-color: #EF4444;
             --danger-active: #DC2626;
@@ -57,7 +61,7 @@
         .title-group {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
@@ -122,8 +126,8 @@
         }
 
         .btn-top {
-            padding: 12px 16px;
-            font-size: 14px;
+            padding: 12px 14px;
+            font-size: 13px;
             font-weight: 900;
             border: none;
             color: white;
@@ -135,12 +139,18 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .btn-ontvangsten { background-color: var(--warning-color); color: #111827; }
         .btn-ontvangsten:active { background-color: var(--warning-active); }
+
+        .btn-quarter { background-color: var(--teal-color); }
+        .btn-quarter:active { background-color: var(--teal-active); }
+
+        .btn-raport { background-color: var(--indigo-color); }
+        .btn-raport:active { background-color: var(--indigo-active); }
 
         .btn-stats-toggle { background-color: var(--purple-color); }
         .btn-stats-toggle.active { outline: 3px solid white; }
@@ -412,7 +422,7 @@
             gap: 8px;
         }
 
-        /* --- ONTVANGSTEN (JOURNAL VIEW) MODAL POPUP --- */
+        /* --- MODALS --- */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -494,6 +504,117 @@
             border-bottom: none;
         }
 
+        /* --- COMPACT PRINT MODALS (QUARTERLY & Z-REPORT) --- */
+        .print-modal-card {
+            background-color: var(--surface-color);
+            border: 2px solid var(--border-color);
+            width: 580px;
+            max-width: 95vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .print-modal-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .print-modal-sub {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .year-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .choice-tile {
+            padding: 22px 14px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 22px;
+            font-weight: 900;
+            text-align: center;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .choice-tile:hover {
+            border-color: var(--primary-color);
+        }
+        .choice-tile.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .period-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .period-choice-grid .choice-tile {
+            font-size: 16px;
+            padding: 18px 12px;
+        }
+
+        .custom-date-box {
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .custom-date-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .custom-date-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .custom-date-field label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .custom-date-field .date-input {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 16px;
+        }
+
+        .print-modal-footer {
+            display: flex;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .btn-modal-action {
+            flex: 1;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 900;
+            border: none;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
         .toast {
             position: fixed;
             bottom: 30px;
@@ -506,6 +627,9 @@
             font-weight: 800;
             z-index: 20000;
             display: none;
+        }
+        .toast.error {
+            background-color: var(--danger-color);
         }
     </style>
 </head>
@@ -532,6 +656,8 @@
 
         <div class="header-actions">
             <button class="btn-top btn-ontvangsten" onclick="openOntvangstenModal()">🧾 Ontvangsten</button>
+            <button class="btn-top btn-quarter" onclick="openQuarterPrintModal()">🖨 Kwartaal</button>
+            <button class="btn-top btn-raport" onclick="openZReportPrintModal()">🖨 Raport print</button>
             <button class="btn-top btn-stats-toggle" id="btnToggleStats" onclick="toggleStatsPanel()">📊 Statistieken</button>
             <button class="btn-top btn-export" onclick="exportVisible()">⬇ Exporteer Excel</button>
             <button class="btn-top btn-close" onclick="sendHostMessage({ action: 'close_form' })">✖ Sluiten</button>
@@ -624,7 +750,9 @@
         </div>
     </div>
 
-    <!-- ONTVANGSTEN (JOURNAL VIEW) MODAL POPUP -->
+    <!-- =========================================================
+         MODAL 1: ONTVANGSTEN (JOURNAL VIEW) POPUP
+         ========================================================= -->
     <div class="modal-overlay" id="ontvangstenModal">
         <div class="ontvangsten-card">
             <div class="ontvangsten-header">
@@ -689,6 +817,69 @@
         </div>
     </div>
 
+    <!-- =========================================================
+         MODAL 2: QUARTERLY REPORT PRINT (CURRENT YEAR & 2 PREV)
+         ========================================================= -->
+    <div class="modal-overlay" id="quarterPrintModal">
+        <div class="print-modal-card">
+            <div class="ontvangsten-header">
+                <span class="ontvangsten-title">🖨 Kwartaal Overzicht Printen</span>
+                <button class="btn-top btn-close" style="padding: 8px 14px; font-size: 13px;" onclick="closeQuarterPrintModal()">✖</button>
+            </div>
+
+            <div class="print-modal-body">
+                <div class="print-modal-sub">Selecteer het jaar om de kwartaalgegevens te printen:</div>
+                <div class="year-choice-grid" id="quarterYearsGrid"></div>
+            </div>
+
+            <div class="print-modal-footer">
+                <button class="btn-modal-action" style="background-color: var(--border-color);" onclick="closeQuarterPrintModal()">Annuleren</button>
+                <button class="btn-modal-action" style="background-color: var(--teal-color);" onclick="confirmQuarterPrint()">🖨 Print Kwartaal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: RAPORT PRINT (Z-REPORT: TODAY / WEEK / MONTH / CUSTOM)
+         ========================================================= -->
+    <div class="modal-overlay" id="zReportPrintModal">
+        <div class="print-modal-card">
+            <div class="ontvangsten-header">
+                <span class="ontvangsten-title">🖨 Raport Print (Z-Rapport)</span>
+                <button class="btn-top btn-close" style="padding: 8px 14px; font-size: 13px;" onclick="closeZReportPrintModal()">✖</button>
+            </div>
+
+            <div class="print-modal-body">
+                <div class="print-modal-sub">Kies een periode:</div>
+
+                <div class="period-choice-grid">
+                    <div class="choice-tile active" id="zOpt_today" onclick="selectZReportPeriod('today')">Vandaag</div>
+                    <div class="choice-tile" id="zOpt_week" onclick="selectZReportPeriod('week')">Deze Week</div>
+                    <div class="choice-tile" id="zOpt_month" onclick="selectZReportPeriod('month')">Deze Maand</div>
+                    <div class="choice-tile" id="zOpt_custom" onclick="selectZReportPeriod('custom')">Aangepaste Datum</div>
+                </div>
+
+                <div class="custom-date-box">
+                    <div class="custom-date-row">
+                        <div class="custom-date-field">
+                            <label>Van Datum</label>
+                            <input type="date" id="dtZReportStart" class="date-input" onchange="onZReportManualDateChange()">
+                        </div>
+                        <div class="custom-date-field">
+                            <label>Tot Datum</label>
+                            <input type="date" id="dtZReportEnd" class="date-input" onchange="onZReportManualDateChange()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="print-modal-footer">
+                <button class="btn-modal-action" style="background-color: var(--border-color);" onclick="closeZReportPrintModal()">Annuleren</button>
+                <button class="btn-modal-action" style="background-color: var(--success-color);" onclick="confirmZReportPrint()">🖨 Raport Print</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -706,7 +897,11 @@
         // Ontvangsten Popup State
         let ontvangstenDailyRows = [];
         let ontvangstenAggregatedRows = [];
-        let ontvangstenGroupMode = 'day'; // 'day' | 'week' | 'month'
+        let ontvangstenGroupMode = 'day';
+
+        // Print Modals State
+        let selectedQuarterYear = new Date().getFullYear();
+        let selectedZReportMode = 'today';
 
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.addEventListener('DOMContentLoaded', () => {
@@ -733,7 +928,6 @@
             return `${year}-${month}-${day}`;
         }
 
-        // Shifts open after midnight (before businessCutoffHour) belong to yesterday's business date
         function getEffectiveBusinessNow() {
             const now = new Date();
             if (now.getHours() < businessCutoffHour) {
@@ -1081,7 +1275,7 @@
         }
 
         // =========================================================
-        // ONTVANGSTEN (JOURNAL VIEW) MODAL LOGIC
+        // MODAL 1: ONTVANGSTEN (JOURNAL VIEW) LOGIC
         // =========================================================
         function openOntvangstenModal() {
             const s = document.getElementById('dtStart').value;
@@ -1259,21 +1453,134 @@
             });
         }
 
-        window.showToast = function(msg) {
+        // =========================================================
+        // MODAL 2: QUARTERLY REPORT PRINT (CURRENT YEAR & 2 PREV)
+        // =========================================================
+        function openQuarterPrintModal() {
+            const currentYear = getEffectiveBusinessNow().getFullYear();
+            const years = [currentYear, currentYear - 1, currentYear - 2];
+            selectedQuarterYear = currentYear;
+
+            const grid = document.getElementById('quarterYearsGrid');
+            grid.innerHTML = '';
+
+            years.forEach(yr => {
+                const tile = document.createElement('div');
+                tile.className = `choice-tile ${yr === selectedQuarterYear ? 'active' : ''}`;
+                tile.innerText = yr.toString();
+                tile.onclick = () => {
+                    selectedQuarterYear = yr;
+                    grid.querySelectorAll('.choice-tile').forEach(el => el.classList.remove('active'));
+                    tile.classList.add('active');
+                };
+                grid.appendChild(tile);
+            });
+
+            document.getElementById('quarterPrintModal').style.display = 'flex';
+        }
+
+        function closeQuarterPrintModal() {
+            document.getElementById('quarterPrintModal').style.display = 'none';
+        }
+
+        function confirmQuarterPrint() {
+            sendHostMessage({
+                action: 'print_quarterly_report',
+                year: selectedQuarterYear
+            });
+            closeQuarterPrintModal();
+        }
+
+        // =========================================================
+        // MODAL 3: RAPORT PRINT (Z-REPORT)
+        // =========================================================
+        function openZReportPrintModal() {
+            selectZReportPeriod('today');
+            document.getElementById('zReportPrintModal').style.display = 'flex';
+        }
+
+        function closeZReportPrintModal() {
+            document.getElementById('zReportPrintModal').style.display = 'none';
+        }
+
+        function selectZReportPeriod(mode) {
+            selectedZReportMode = mode;
+            ['today', 'week', 'month', 'custom'].forEach(m => {
+                document.getElementById('zOpt_' + m).classList.toggle('active', m === mode);
+            });
+
+            if (mode !== 'custom') {
+                const range = getPresetDates(mode);
+                if (range) {
+                    document.getElementById('dtZReportStart').value = range.start;
+                    document.getElementById('dtZReportEnd').value = range.end;
+                }
+            } else {
+                document.getElementById('dtZReportStart').focus();
+            }
+        }
+
+        function onZReportManualDateChange() {
+            const s = document.getElementById('dtZReportStart').value;
+            const e = document.getElementById('dtZReportEnd').value;
+
+            const t = getPresetDates('today');
+            const w = getPresetDates('week');
+            const m = getPresetDates('month');
+
+            if (s === t.start && e === t.end) selectedZReportMode = 'today';
+            else if (s === w.start && e === w.end) selectedZReportMode = 'week';
+            else if (s === m.start && e === m.end) selectedZReportMode = 'month';
+            else selectedZReportMode = 'custom';
+
+            ['today', 'week', 'month', 'custom'].forEach(k => {
+                document.getElementById('zOpt_' + k).classList.toggle('active', k === selectedZReportMode);
+            });
+        }
+
+        function confirmZReportPrint() {
+            const s = document.getElementById('dtZReportStart').value;
+            const e = document.getElementById('dtZReportEnd').value;
+            if (!s || !e) {
+                window.showToast('Selecteer een geldige start- en einddatum.', true);
+                return;
+            }
+
+            sendHostMessage({
+                action: 'print_zreport',
+                periodMode: selectedZReportMode,
+                startDate: s,
+                endDate: e
+            });
+            closeZReportPrintModal();
+        }
+
+        // =========================================================
+        // TOAST & KEYBOARD SHORTCUTS
+        // =========================================================
+        window.showToast = function(msg, isError) {
             const t = document.getElementById('toast');
             t.innerText = msg;
+            t.className = isError ? 'toast error' : 'toast';
             t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2500);
+            setTimeout(() => { t.style.display = 'none'; }, 2800);
         };
 
         window.addEventListener('keydown', e => {
-            const ontModal = document.getElementById('ontvangstenModal');
-            if (ontModal.style.display === 'flex') {
-                if (e.key === 'Escape') {
-                    e.preventDefault();
-                    closeOntvangstenModal();
+            const openModals = [
+                { id: 'quarterPrintModal', close: closeQuarterPrintModal },
+                { id: 'zReportPrintModal', close: closeZReportPrintModal },
+                { id: 'ontvangstenModal', close: closeOntvangstenModal }
+            ];
+
+            for (const m of openModals) {
+                if (document.getElementById(m.id).style.display === 'flex') {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        m.close();
+                    }
+                    return;
                 }
-                return;
             }
 
             if (e.ctrlKey && e.key === 'F7') {
