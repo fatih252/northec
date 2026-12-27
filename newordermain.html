@@ -932,7 +932,7 @@
 
         window.renderCategories = function(categories) {
             const container = document.getElementById("categoryContainer");
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
             categories.forEach(cat => {
                 const btn = document.createElement("div");
                 btn.className = "category-pill";
@@ -947,14 +947,16 @@
                     btn.classList.add('active');
                     sendHostMessage({ action: "get_products", mainProductId: parseInt(cat.main_product_id) });
                 };
-                container.appendChild(btn);
+                fragment.appendChild(btn);
             });
+            container.innerHTML = "";
+            container.appendChild(fragment);
             if (categories.length > 0) document.getElementById("cat_" + categories[0].main_product_id).click();
         };
 
         window.renderProducts = function(products) {
             const container = document.getElementById("productsContainer");
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
             products.forEach(prod => {
                 const card = document.createElement("div");
                 card.className = "product-card";
@@ -965,8 +967,10 @@
                     <div class="color-accent" style="background-color: ${hexColor}"></div>
                 `;
                 card.onclick = () => sendHostMessage({ action: "product_clicked", product: prod });
-                container.appendChild(card);
+                fragment.appendChild(card);
             });
+            container.innerHTML = "";
+            container.appendChild(fragment);
         };
 
         window.addProductToCart = function(product) {
@@ -981,10 +985,13 @@
             syncCartToHost();
         };
 
-        window.loadExistingOrder = function(cartItems, existingComment) {
+        window.loadExistingOrder = function(cartItems, existingComment, totalString) {
             currentCart = cartItems || [];
             document.getElementById("txtComment").value = existingComment || "";
             renderCartUI();
+            if (totalString !== undefined && totalString !== null) {
+                window.updateTotalsDisplay(totalString);
+            }
         };
 
         window.updateTotalsDisplay = function(totalString) {
@@ -993,8 +1000,9 @@
 
         function renderCartUI() {
             const container = document.getElementById("cartContainer");
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
             let activeItemCount = 0;
+            let optimisticSubtotal = 0;
 
             currentCart.forEach(item => {
                 if (item.action === 'D') return; 
@@ -1020,6 +1028,7 @@
                 
                 const originalTotal = baseUnitPrice * item.amount;
                 const currentTotal = unitPrice * item.amount;
+                optimisticSubtotal += currentTotal;
 
                 const isEditable = (
                     item.value_editable === true || item.value_editable === 1 || item.value_editable === "true" ||
@@ -1064,10 +1073,14 @@
                         </div>
                     </div>
                 `;
-                container.appendChild(row);
+                fragment.appendChild(row);
             });
 
+            container.innerHTML = "";
+            container.appendChild(fragment);
+
             document.getElementById("itemCount").innerText = `${activeItemCount} ITEMS`;
+            document.getElementById("lblTotPrice").innerText = "€ " + optimisticSubtotal.toFixed(2);
             
             const hasItems = activeItemCount > 0;
             const btnDel = document.getElementById("btnDel");
@@ -1129,7 +1142,7 @@
             const select = document.getElementById("selDelTime");
             if (!select) return;
             
-            select.innerHTML = "";
+            const fragment = document.createDocumentFragment();
             const list = (slots && slots.length > 0) ? slots : ["ZSM"];
 
             list.forEach(slot => {
@@ -1137,8 +1150,11 @@
                 opt.value = slot;
                 opt.innerText = slot;
                 if (slot === "ZSM") opt.selected = true;
-                select.appendChild(opt);
+                fragment.appendChild(opt);
             });
+
+            select.innerHTML = "";
+            select.appendChild(fragment);
         };
 
         function onTimeSelectChange(val) {
@@ -1253,19 +1269,21 @@
             deliveryZonesList = data.zones || [];
             const select = document.getElementById('custZoneSelect');
             if (select) {
-                select.innerHTML = '';
+                const zFrag = document.createDocumentFragment();
                 deliveryZonesList.forEach(z => {
                     const opt = document.createElement('option');
                     opt.value = z.postalcode || '';
                     opt.innerText = `${z.name || ''} (${z.postalcode || ''})`;
                     if (z.isDefault) opt.selected = true;
-                    select.appendChild(opt);
+                    zFrag.appendChild(opt);
                 });
+                select.innerHTML = '';
+                select.appendChild(zFrag);
             }
 
             const payGrid = document.getElementById('paymentMethodsGrid');
             if (payGrid) {
-                payGrid.innerHTML = '';
+                const pFrag = document.createDocumentFragment();
                 const pMethods = data.paymentMethods || [];
                 selectedPaymentMethodId = data.defaultPaymentId || (pMethods.length > 0 ? pMethods[0].id : 1);
 
@@ -1286,8 +1304,11 @@
                         btn.classList.add('active');
                         updateOnlinePaymentButton(pm.name);
                     };
-                    payGrid.appendChild(btn);
+                    pFrag.appendChild(btn);
                 });
+
+                payGrid.innerHTML = '';
+                payGrid.appendChild(pFrag);
 
                 const defaultPm = pMethods.find(p => p.id === selectedPaymentMethodId);
                 updateOnlinePaymentButton(defaultPm ? defaultPm.name : '');
@@ -1356,12 +1377,14 @@
                     const streets = await res.json();
                     const datalist = document.getElementById('streetSuggestions');
                     if (datalist) {
-                        datalist.innerHTML = '';
+                        const sFrag = document.createDocumentFragment();
                         streets.forEach(s => {
                             const opt = document.createElement('option');
                             opt.value = s;
-                            datalist.appendChild(opt);
+                            sFrag.appendChild(opt);
                         });
+                        datalist.innerHTML = '';
+                        datalist.appendChild(sFrag);
                     }
                 }
             } catch(e) {}
@@ -1518,7 +1541,7 @@
 
             const payGrid = document.getElementById('tablePaymentGrid');
             if (payGrid) {
-                payGrid.innerHTML = '';
+                const pFrag = document.createDocumentFragment();
                 const pMethods = data.paymentMethods || [];
                 selectedTablePaymentMethodId = data.defaultPaymentId || (pMethods.length > 0 ? pMethods[0].id : 1);
 
@@ -1536,13 +1559,16 @@
                         document.querySelectorAll('#tablePaymentGrid .pay-method-btn').forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
                     };
-                    payGrid.appendChild(btn);
+                    pFrag.appendChild(btn);
                 });
+
+                payGrid.innerHTML = '';
+                payGrid.appendChild(pFrag);
             }
 
             const tableGrid = document.getElementById('tableGrid');
             if (tableGrid) {
-                tableGrid.innerHTML = '';
+                const tFrag = document.createDocumentFragment();
                 const tables = data.tables || [];
                 tables.forEach(t => {
                     const card = document.createElement('div');
@@ -1563,8 +1589,11 @@
                         });
                         closeTableModal();
                     };
-                    tableGrid.appendChild(card);
+                    tFrag.appendChild(card);
                 });
+
+                tableGrid.innerHTML = '';
+                tableGrid.appendChild(tFrag);
             }
 
             document.getElementById('tableModal').style.display = 'flex';
@@ -1655,7 +1684,7 @@
         function updateTypesListUI() {
             const container = document.getElementById("modalTypesContainer");
             if (!container) return;
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
 
             currentModalTypes.forEach(t => {
                 const freeLimit = t.freeLimit || 0;
@@ -1673,8 +1702,11 @@
                 btn.id = "type_" + t.id + "_" + (t.isProductExtra ? "pe" : "e");
                 btn.innerText = t.name + badgeText;
                 btn.onclick = () => selectType(t.id, t.isProductExtra);
-                container.appendChild(btn);
+                fragment.appendChild(btn);
             });
+
+            container.innerHTML = "";
+            container.appendChild(fragment);
         }
 
         function selectType(typeId, isProductExtra) {
@@ -1728,7 +1760,7 @@
         window.renderModalModifiers = function(items, isProductExtra) {
             activeTypeItems = items || [];
             const container = document.getElementById("modalModifiersContainer");
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
 
             const currentType = currentModalTypes.find(t => t.id === activeTypeId && t.isProductExtra === isProductExtra);
             const freeLimit = currentType ? (currentType.freeLimit || 0) : 0;
@@ -1757,9 +1789,11 @@
                 card.onclick = () => {
                     sendHostMessage({ action: "modal_add_modifier", isProductExtra: isProductExtra, prefix: currentPrefix, rawData: item.rawData });
                 };
-                container.appendChild(card);
+                fragment.appendChild(card);
             });
 
+            container.innerHTML = "";
+            container.appendChild(fragment);
             updateCategoryBanner();
         };
 
@@ -1767,7 +1801,7 @@
             currentSubCartItems = data.items || [];
             document.getElementById('lblModalTotalPrice').innerText = "€ " + data.total.toFixed(2);
             const container = document.getElementById("modalSubCartContainer");
-            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
 
             data.items.forEach(item => {
                 let tagHtml = "";
@@ -1788,8 +1822,11 @@
                     </div>
                     <button class="btn-mod-remove" onclick="removeModifier(${item.uniqueId}, ${item.isProductExtra})">X</button>
                 `;
-                container.appendChild(row);
+                fragment.appendChild(row);
             });
+
+            container.innerHTML = "";
+            container.appendChild(fragment);
             container.scrollTop = container.scrollHeight;
 
             updateTypesListUI();
