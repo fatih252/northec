@@ -516,6 +516,14 @@
                         </div>
                     </div>
 
+                    <!-- Courier Selector Row (Exclusively for Delivery Orders) -->
+                    <div class="detail-row" id="courierSelectRow" style="display: none;">
+                        <span class="label">Koerier</span>
+                        <div style="width: 60%;">
+                            <select id="cmbCourier" class="select-input" onchange="onCourierChanged()"></select>
+                        </div>
+                    </div>
+
                     <!-- Desired & Planned Time Rows (Hidden for Table Orders) -->
                     <div class="detail-row" id="desiredRow">
                         <span class="label" id="lblDesiredLabel">Gewenste Bezorging</span>
@@ -531,7 +539,7 @@
                         </div>
                     </div>
 
-                    <!-- Table/Takeaway Comment Row (shown when comment exists on non-delivery order) -->
+                    <!-- Table/Takeaway Comment Row -->
                     <div class="detail-row" id="rowGeneralComment" style="display: none;">
                         <span class="label">Opmerking</span>
                         <span class="value" id="lblGeneralComment" style="color: #b45309; font-style: italic;">--</span>
@@ -756,12 +764,14 @@
 
             // Table vs Takeaway vs Delivery Layout
             const isTableOrder = !!data.isTableOrder || data.orderService === 6 || (data.serviceName || '').toLowerCase().includes('tafel');
-            const isTakeaway = !isTableOrder && (data.serviceName || '').toLowerCase().includes('afhal');
+            const isTakeaway = !isTableOrder && (data.orderService === 7 || (data.serviceName || '').toLowerCase().includes('afhal'));
             const isDelivery = !isTableOrder && !isTakeaway;
 
             const leftCardTitle = document.getElementById('lblLeftCardTitle');
             const tableSelectRow = document.getElementById('tableSelectRow');
             const cmbTable = document.getElementById('cmbTable');
+            const courierSelectRow = document.getElementById('courierSelectRow');
+            const cmbCourier = document.getElementById('cmbCourier');
             const desiredRow = document.getElementById('desiredRow');
             const plannedRow = document.getElementById('plannedRow');
             const generalCommentRow = document.getElementById('rowGeneralComment');
@@ -769,6 +779,7 @@
             if (isTableOrder) {
                 leftCardTitle.textContent = 'Tafel Details';
                 tableSelectRow.style.display = 'flex';
+                courierSelectRow.style.display = 'none';
                 desiredRow.style.display = 'none';
                 plannedRow.style.display = 'none';
 
@@ -791,6 +802,25 @@
                 plannedRow.style.display = 'flex';
                 document.getElementById('lblDesiredLabel').textContent = isTakeaway ? 'Gewenste Afhaling' : 'Gewenste Bezorging';
                 document.getElementById('lblPlannedLabel').textContent = isTakeaway ? 'Geplande Afhaling' : 'Geplande Bezorging';
+
+                if (isDelivery) {
+                    courierSelectRow.style.display = 'flex';
+                    const courierFrag = document.createDocumentFragment();
+                    const selectedCourier = data.selectedCourierId || 0;
+                    if (data.couriers && data.couriers.length > 0) {
+                        data.couriers.forEach(c => {
+                            const opt = document.createElement('option');
+                            opt.value = c.id;
+                            opt.textContent = c.name;
+                            if (c.id === selectedCourier) opt.selected = true;
+                            courierFrag.appendChild(opt);
+                        });
+                    }
+                    cmbCourier.replaceChildren(courierFrag);
+                    cmbCourier.disabled = isCanceledState;
+                } else {
+                    courierSelectRow.style.display = 'none';
+                }
             }
 
             // Show Customer & Delivery Details ONLY for Delivery orders
@@ -857,6 +887,14 @@
             const tableId = parseInt(document.getElementById('cmbTable').value, 10);
             if (!isNaN(tableId)) {
                 sendAction('change_table', { tableId: tableId });
+            }
+        }
+
+        function onCourierChanged() {
+            if (isCanceledState) return;
+            const courierId = parseInt(document.getElementById('cmbCourier').value, 10);
+            if (!isNaN(courierId)) {
+                sendAction('change_courier', { courierId: courierId });
             }
         }
 
