@@ -19,7 +19,6 @@
             --danger-color: #EF4444;
             --danger-active: #DC2626;
 
-            /* Configurable Font Sizes (px) */
             --category-font-size: 18px;
             --product-font-size: 17px;
         }
@@ -37,10 +36,9 @@
 
         body { background-color: var(--bg-color); height: 100vh; overflow: hidden; display: flex; color: var(--text-main); margin: 0; padding: 0; }
         
-        /* Master Flex Layout */
         .pos-layout { display: flex; width: 100vw; height: 100vh; overflow: hidden; }
         
-        /* 1. Category Sidebar (240px) */
+        /* 1. Category Sidebar */
         .category-zone { width: 240px; flex-shrink: 0; background-color: var(--surface-color); border-right: 2px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
         .category-zone::-webkit-scrollbar { display: none; }
         .category-pill { 
@@ -55,12 +53,13 @@
             display: flex; 
             align-items: center; 
             line-height: 1.2; 
-            word-wrap: break-word; 
+            word-wrap: break-word;
+            contain: layout style;
         }
         .category-pill:active { background-color: var(--border-color); }
         .category-pill.active { background-color: var(--bg-color); color: var(--primary-color); }
 
-        /* 2. Products Workspace (Expands to fill all remaining width) */
+        /* 2. Products Workspace */
         .products-zone { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-color); }
         .products-area { 
             flex: 1; 
@@ -83,7 +82,8 @@
             cursor: pointer; 
             border: 2px solid var(--border-color); 
             position: relative; 
-            overflow: hidden; 
+            overflow: hidden;
+            contain: layout style paint;
         }
         .product-card:active { border-color: var(--primary-color); background-color: var(--border-color); }
         .product-name { 
@@ -105,7 +105,7 @@
         }
         .color-accent { position: absolute; bottom: 0; left: 0; right: 0; height: 24px; }
 
-        /* 3. SINGLE Checkout Cart Zone */
+        /* 3. Checkout Cart Zone */
         .checkout-zone { width: 450px; flex-shrink: 0; background-color: var(--surface-color); border-left: 2px solid var(--border-color); display: flex; flex-direction: column; z-index: 10; height: 100%; }
         .cart-header { padding: 15px 20px; border-bottom: 2px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-color); flex-shrink: 0; }
         .header-title-block { display: flex; align-items: baseline; gap: 10px; }
@@ -113,9 +113,8 @@
         .btn-close-app { background-color: var(--danger-color); color: white; border: none; padding: 12px 18px; font-size: 16px; font-weight: 900; cursor: pointer; text-transform: uppercase; }
         .btn-close-app:active { background-color: var(--danger-active); }
 
-        .cart-items { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; background-color: var(--bg-color); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; background-color: var(--bg-color); contain: strict; }
         
-        /* COMPACT 2-COLUMN CART ITEM LAYOUT WITH LARGER FONTS */
         .cart-item { 
             background-color: var(--surface-color); 
             border: 2px solid var(--border-color); 
@@ -125,7 +124,9 @@
             align-items: stretch; 
             gap: 12px; 
             cursor: pointer; 
-            position: relative; 
+            position: relative;
+            flex-shrink: 0;
+            contain: layout style;
         }
         
         .cart-item-left {
@@ -233,7 +234,6 @@
 
         .totals-row { display: flex; justify-content: space-between; align-items: center; font-size: 30px; font-weight: 900; color: var(--text-main); padding: 2px 0; }
         
-        /* DIRECT ORDERING ACTION MATRIX (3 DIRECT BUTTONS - UNIFIED GREEN COLOR) */
         .action-matrix-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
         .btn-action-direct {
             border: none;
@@ -320,7 +320,7 @@
             justify-content: space-between; 
             cursor: pointer; 
             position: relative;
-            transition: border-color 0.15s ease;
+            contain: layout style;
         }
         .mod-card:active { background-color: var(--border-color); border-color: var(--primary-color); }
         .mod-card.selected { border-color: var(--primary-color); background-color: rgba(59, 130, 246, 0.1); }
@@ -450,10 +450,7 @@
             cursor: pointer;
         }
         .btn-online-pay:active { opacity: 0.85; }
-        .btn-online-pay:disabled {
-            opacity: 0.75;
-            cursor: not-allowed;
-        }
+        .btn-online-pay:disabled { opacity: 0.75; cursor: not-allowed; }
 
         .online-pay-card {
             width: 720px;
@@ -586,12 +583,12 @@
         <!-- 1. Categories Zone -->
         <div class="category-zone" id="categoryContainer"></div>
 
-        <!-- 2. Products Zone (Expands to fill all remaining width) -->
+        <!-- 2. Products Zone -->
         <div class="products-zone">
             <div class="products-area" id="productsContainer"></div>
         </div>
 
-        <!-- 3. SINGLE Checkout Cart Zone -->
+        <!-- 3. Checkout Cart Zone -->
         <div class="checkout-zone">
             <div class="cart-header">
                 <div class="header-title-block">
@@ -616,7 +613,6 @@
                     <span id="lblTotPrice">€ 0.00</span>
                 </div>
 
-                <!-- 3 DIRECT ORDERING BUTTONS (UNIFIED GREEN) -->
                 <div id="standardSubmit" class="action-matrix-three">
                     <button class="btn-action-direct" id="btnDel" onclick="executeDirectOrder('delivery')" disabled>BEZORGEN</button>
                     <button class="btn-action-direct" id="btnTak" onclick="executeDirectOrder('takeaway')" disabled>AFHALEN</button>
@@ -856,6 +852,11 @@
 
     <script>
         let currentCart = [];
+        // O(1) lookup maps for cart data & keyed DOM elements
+        const cartItemMap = new Map();
+        const cartRowMap = new Map();
+        let cartMutationSeq = 0;
+
         let currentOrderType = 'delivery'; 
         let isTableMode = false;
         
@@ -870,19 +871,20 @@
         let selectedTablePaymentMethodId = 1;
         let deliveryZonesList = [];
 
-        /* Item Comment State */
         let activeCommentLineId = null;
 
-        /* Promo Modal State */
         let activePromoType = 'FIXED';
         let isNewPromoNum = true;
 
-        /* Modifier Modal Transparency State */
         let currentModalTypes = [];
         let currentSubCartItems = [];
         let activeTypeId = null;
         let activeIsProductExtra = false;
         let activeTypeItems = [];
+
+        let commentDebounceTimer = null;
+        let phoneDebounceTimer = null;
+        const streetCache = new Map();
 
         function getNumericValue(...args) {
             for (let i = 0; i < args.length; i++) {
@@ -894,12 +896,122 @@
             return 0;
         }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            sendHostMessage({ action: "ui_ready" });
-        });
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
         function sendHostMessage(payload) {
             if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(payload);
+        }
+
+        // Fast structured JSON message receiver from C# PostWebMessageAsJson
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener("message", (event) => {
+                const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+                if (!msg || !msg.type) return;
+
+                switch (msg.type) {
+                    case "init_lookup":
+                        if (msg.categories) window.renderCategories(msg.categories);
+                        if (msg.timeSlots) window.renderTimeSlots(msg.timeSlots);
+                        break;
+                    case "render_products":
+                        window.renderProducts(msg.products || []);
+                        break;
+                    case "cart_full":
+                        window.loadExistingOrder(msg.cart || [], msg.comment || "", msg.total);
+                        break;
+                    case "cart_upsert":
+                        applyCartUpsert(msg);
+                        break;
+                    case "cart_prices":
+                        applyCartPricesPatch(msg);
+                        break;
+                    case "modal_init_types":
+                        window.renderModalTypes(msg.types || []);
+                        if (msg.subCart) window.renderSubCart(msg.subCart);
+                        break;
+                    case "modal_modifiers":
+                        window.renderModalModifiers(msg.items || [], !!msg.isProductExtra);
+                        break;
+                    case "sub_cart":
+                        window.renderSubCart(msg.payload);
+                        break;
+                    case "open_customer_modal":
+                        window.openCustomerModal(msg.payload);
+                        break;
+                    case "populate_client":
+                        window.populateClientData(msg.client);
+                        break;
+                    case "open_table_modal":
+                        window.openTableModal(msg.payload);
+                        break;
+                    case "open_online_payment":
+                        window.openOnlinePaymentModal(msg.payload);
+                        break;
+                    case "online_payment_status":
+                        window.updateOnlinePaymentStatus(msg.payload);
+                        break;
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initCartDelegation();
+            sendHostMessage({ action: "ui_ready" });
+        });
+
+        // Single delegated event listener on #cartContainer instead of 4-5 closures per row
+        function initCartDelegation() {
+            const container = document.getElementById("cartContainer");
+            if (!container) return;
+
+            container.addEventListener("click", (e) => {
+                const actionBtn = e.target.closest("[data-cart-action]");
+                if (!actionBtn) return;
+
+                const row = actionBtn.closest(".cart-item");
+                if (!row) return;
+                const lineId = row.dataset.lineId;
+                const action = actionBtn.dataset.cartAction;
+
+                e.stopPropagation();
+                if (action === "plus") adjustQuantity(lineId, 1);
+                else if (action === "minus") adjustQuantity(lineId, -1);
+                else if (action === "comment") openItemCommentModal(lineId);
+            });
+
+            container.addEventListener("dblclick", (e) => {
+                const row = e.target.closest(".cart-item");
+                if (!row) return;
+                const lineId = row.dataset.lineId;
+
+                const priceEl = e.target.closest("[data-price-override]");
+                if (priceEl) {
+                    e.stopPropagation();
+                    const item = cartItemMap.get(lineId);
+                    const unitPrice = item ? getNumericValue(item.lineTotal, item.value, item.pos_value) : 0;
+                    overridePrice(lineId, unitPrice);
+                    return;
+                }
+
+                if (e.target.closest(".qty-btn") || e.target.closest(".cart-comment-btn") || e.target.closest(".price-block")) {
+                    return;
+                }
+                sendHostMessage({ action: "edit_cart_item", lineId: lineId });
+            });
+
+            container.addEventListener("change", (e) => {
+                if (e.target.classList.contains("cart-price-input")) {
+                    const row = e.target.closest(".cart-item");
+                    if (row) onCartPriceInputChange(row.dataset.lineId, e.target.value);
+                }
+            });
         }
 
         window.applyFontSettings = function(categorySize, productSize) {
@@ -937,177 +1049,404 @@
                 const btn = document.createElement("div");
                 btn.className = "category-pill";
                 btn.id = "cat_" + cat.main_product_id;
-                btn.innerText = cat.name.toUpperCase();
+                btn.textContent = cat.name.toUpperCase();
 
                 const hexColor = (cat.color && cat.color !== "#000000") ? cat.color : "var(--primary-color)";
                 btn.style.borderLeftColor = hexColor;
 
                 btn.onclick = () => {
-                    document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.category-pill.active').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     sendHostMessage({ action: "get_products", mainProductId: parseInt(cat.main_product_id) });
                 };
                 fragment.appendChild(btn);
             });
-            container.innerHTML = "";
-            container.appendChild(fragment);
+            container.replaceChildren(fragment);
             if (categories.length > 0) document.getElementById("cat_" + categories[0].main_product_id).click();
         };
 
         window.renderProducts = function(products) {
             const container = document.getElementById("productsContainer");
             const fragment = document.createDocumentFragment();
-            products.forEach(prod => {
+            for (let i = 0; i < products.length; i++) {
+                const prod = products[i];
                 const card = document.createElement("div");
                 card.className = "product-card";
                 const hexColor = prod.color ? prod.color : "var(--primary-color)";
                 card.innerHTML = `
-                    <div class="product-name">${prod.name}</div>
+                    <div class="product-name">${escapeHtml(prod.name)}</div>
                     <div class="product-price">€ ${parseFloat(prod.pos_value).toFixed(2)}</div>
                     <div class="color-accent" style="background-color: ${hexColor}"></div>
                 `;
                 card.onclick = () => sendHostMessage({ action: "product_clicked", product: prod });
                 fragment.appendChild(card);
-            });
-            container.innerHTML = "";
-            container.appendChild(fragment);
+            }
+            container.replaceChildren(fragment);
         };
 
-        window.addProductToCart = function(product) {
-            const existingItem = currentCart.find(item => item.lineId === product.lineId);
-            if (existingItem) {
-                existingItem.amount += 1;
-                if (existingItem.action !== 'I') existingItem.action = 'U';
+        /* --- KEYED CART DOM ENGINE (O(1) targeted updates) --- */
+
+        function buildSubDetailsText(item) {
+            let lines = [];
+            if (item.productOptionList) {
+                for (let i = 0; i < item.productOptionList.length; i++) {
+                    const o = item.productOptionList[i];
+                    lines.push(`${o.prefix || ''} ${o.name}`.trim());
+                }
+            }
+            if (item.extraList) {
+                for (let i = 0; i < item.extraList.length; i++) {
+                    const e = item.extraList[i];
+                    if (e.action !== 'D') lines.push(`${e.prefix || '+'} ${e.name}`);
+                }
+            }
+            if (item.productExtraList) {
+                for (let i = 0; i < item.productExtraList.length; i++) {
+                    const pe = item.productExtraList[i];
+                    if (pe.action !== 'D') lines.push(`${pe.prefix || '+'} ${pe.name}`);
+                }
+            }
+            if (item.comment) lines.push(`📝 ${item.comment}`);
+            return lines.join("\n");
+        }
+
+        function isItemPriceEditable(item) {
+            return (
+                item.value_editable === true || item.value_editable === 1 || item.value_editable === "true" ||
+                item.valueEditable === true || item.valueEditable === 1 || item.valueEditable === "true"
+            );
+        }
+
+        function createCartRowElement(item) {
+            const row = document.createElement("div");
+            row.className = "cart-item";
+            row.dataset.lineId = item.lineId;
+            populateCartRowElement(row, item);
+            return row;
+        }
+
+        function populateCartRowElement(row, item) {
+            row.dataset.lineId = item.lineId;
+            const subDetails = buildSubDetailsText(item);
+            const unitPrice = getNumericValue(item.lineTotal, item.value, item.pos_value);
+            const baseUnitPrice = getNumericValue(item.originalPrice, item.value, item.pos_value);
+            const isDiscounted = (unitPrice < baseUnitPrice - 0.001);
+            const originalTotal = baseUnitPrice * item.amount;
+            const currentTotal = unitPrice * item.amount;
+            const isEditable = isItemPriceEditable(item);
+
+            let priceDisplayHtml = '';
+            if (isEditable) {
+                priceDisplayHtml = `
+                    <input type="number" step="0.01" class="cart-price-input"
+                           value="${unitPrice.toFixed(2)}"
+                           onfocus="this.select()" />
+                `;
             } else {
-                currentCart.push(product);
+                priceDisplayHtml = `
+                    <div class="cart-original-price" style="${isDiscounted ? '' : 'display:none;'}">€ ${originalTotal.toFixed(2)}</div>
+                    <div class="cart-price" data-price-override="1" style="${isDiscounted ? 'color: var(--danger-color); font-weight: 900;' : ''}">€ ${currentTotal.toFixed(2)}</div>
+                `;
             }
-            renderCartUI();
-            syncCartToHost();
-        };
 
-        window.loadExistingOrder = function(cartItems, existingComment, totalString) {
-            currentCart = cartItems || [];
-            document.getElementById("txtComment").value = existingComment || "";
-            renderCartUI();
-            if (totalString !== undefined && totalString !== null) {
-                window.updateTotalsDisplay(totalString);
+            const discountBadgeText = item.discount
+                ? `${item.discount.type ? item.discount.type.toUpperCase() + ' ' : ''}KORTING`
+                : (isDiscounted ? 'PROMO' : '');
+
+            const hasItemComment = !!item.comment;
+            const categoryTagHtml = item.mainProductName
+                ? `<div class="cart-category-tag">${escapeHtml(item.mainProductName.toUpperCase())}</div>`
+                : '';
+
+            row.innerHTML = `
+                <div class="cart-item-left">
+                    ${categoryTagHtml}
+                    <div class="cart-title">${escapeHtml(item.name)}</div>
+                    <div class="cart-details" style="${subDetails ? '' : 'display:none;'}">${escapeHtml(subDetails)}</div>
+                    <span class="promo-badge" style="${discountBadgeText ? '' : 'display:none;'}">${escapeHtml(discountBadgeText)}</span>
+                </div>
+                <div class="cart-item-right">
+                    <div class="price-block">
+                        ${priceDisplayHtml}
+                    </div>
+                    <div class="cart-controls">
+                        <button type="button" class="qty-btn minus" data-cart-action="minus">-</button>
+                        <span class="qty-display">${item.amount}</span>
+                        <button type="button" class="qty-btn" data-cart-action="plus">+</button>
+                        <button type="button" class="cart-comment-btn ${hasItemComment ? 'has-comment' : ''}" data-cart-action="comment">💬</button>
+                    </div>
+                </div>
+            `;
+
+            // Cache child references on the DOM node for instant O(1) text updates
+            row._refs = {
+                qtyEl: row.querySelector(".qty-display"),
+                priceEl: row.querySelector(".cart-price"),
+                origPriceEl: row.querySelector(".cart-original-price"),
+                priceInputEl: row.querySelector(".cart-price-input"),
+                promoBadgeEl: row.querySelector(".promo-badge"),
+                detailsEl: row.querySelector(".cart-details"),
+                commentBtnEl: row.querySelector(".cart-comment-btn")
+            };
+        }
+
+        // Fast in-place patch of a single row's numbers (zero innerHTML parsing, zero node creation)
+        function patchCartRowNumbers(row, item) {
+            if (!row || !row._refs) return;
+            const refs = row._refs;
+
+            const qtyText = String(item.amount);
+            if (refs.qtyEl && refs.qtyEl.textContent !== qtyText) {
+                refs.qtyEl.textContent = qtyText;
             }
-        };
 
-        window.updateTotalsDisplay = function(totalString) {
-            document.getElementById("lblTotPrice").innerText = "€ " + totalString;
-        };
+            const unitPrice = getNumericValue(item.lineTotal, item.value, item.pos_value);
+            const baseUnitPrice = getNumericValue(item.originalPrice, item.value, item.pos_value);
+            const isDiscounted = (unitPrice < baseUnitPrice - 0.001);
 
-        function renderCartUI() {
-            const container = document.getElementById("cartContainer");
-            const fragment = document.createDocumentFragment();
+            if (refs.priceInputEl) {
+                if (document.activeElement !== refs.priceInputEl) {
+                    refs.priceInputEl.value = unitPrice.toFixed(2);
+                }
+            } else {
+                if (refs.priceEl) {
+                    const priceText = "€ " + (unitPrice * item.amount).toFixed(2);
+                    if (refs.priceEl.textContent !== priceText) refs.priceEl.textContent = priceText;
+                    refs.priceEl.style.color = isDiscounted ? "var(--danger-color)" : "";
+                }
+                if (refs.origPriceEl) {
+                    if (isDiscounted) {
+                        const origText = "€ " + (baseUnitPrice * item.amount).toFixed(2);
+                        if (refs.origPriceEl.textContent !== origText) refs.origPriceEl.textContent = origText;
+                        refs.origPriceEl.style.display = "";
+                    } else {
+                        refs.origPriceEl.style.display = "none";
+                    }
+                }
+            }
+
+            if (refs.promoBadgeEl) {
+                const badgeText = item.discount
+                    ? `${item.discount.type ? item.discount.type.toUpperCase() + ' ' : ''}KORTING`
+                    : (isDiscounted ? 'PROMO' : '');
+                if (badgeText) {
+                    if (refs.promoBadgeEl.textContent !== badgeText) refs.promoBadgeEl.textContent = badgeText;
+                    refs.promoBadgeEl.style.display = "";
+                } else {
+                    refs.promoBadgeEl.style.display = "none";
+                }
+            }
+        }
+
+        function updateCartHeaderAndButtons(explicitTotalStr) {
             let activeItemCount = 0;
             let optimisticSubtotal = 0;
 
-            currentCart.forEach(item => {
-                if (item.action === 'D') return; 
+            for (let i = 0; i < currentCart.length; i++) {
+                const item = currentCart[i];
+                if (item.action === 'D') continue;
                 activeItemCount += item.amount;
-
-                let subDetails = "";
-                if (item.productOptionList) item.productOptionList.forEach(o => subDetails += `${o.prefix || ''} ${o.name}\n`);
-                if (item.extraList) item.extraList.forEach(e => subDetails += `${e.prefix || '+'} ${e.name}\n`);
-                if (item.productExtraList) item.productExtraList.forEach(pe => subDetails += `${pe.prefix || '+'} ${pe.name}\n`);
-                if (item.comment) subDetails += `📝 ${item.comment}\n`;
-
-                const row = document.createElement("div");
-                row.className = "cart-item";
-                
-                row.ondblclick = (e) => {
-                    if (e.target.classList.contains('qty-btn') || e.target.classList.contains('cart-comment-btn') || e.target.closest('.price-block')) return;
-                    sendHostMessage({ action: "edit_cart_item", lineId: item.lineId });
-                };
-
                 const unitPrice = getNumericValue(item.lineTotal, item.value, item.pos_value);
-                const baseUnitPrice = getNumericValue(item.originalPrice, item.value, item.pos_value);
-                const isDiscounted = (unitPrice < baseUnitPrice - 0.001);
-                
-                const originalTotal = baseUnitPrice * item.amount;
-                const currentTotal = unitPrice * item.amount;
-                optimisticSubtotal += currentTotal;
+                optimisticSubtotal += unitPrice * item.amount;
+            }
 
-                const isEditable = (
-                    item.value_editable === true || item.value_editable === 1 || item.value_editable === "true" ||
-                    item.valueEditable === true || item.valueEditable === 1 || item.valueEditable === "true"
-                );
+            document.getElementById("itemCount").textContent = `${activeItemCount} ITEMS`;
+            if (explicitTotalStr !== undefined && explicitTotalStr !== null) {
+                document.getElementById("lblTotPrice").textContent = "€ " + explicitTotalStr;
+            } else {
+                document.getElementById("lblTotPrice").textContent = "€ " + optimisticSubtotal.toFixed(2);
+            }
 
-                let priceDisplayHtml = '';
-                if (isEditable) {
-                    priceDisplayHtml = `
-                        <input type="number" step="0.01" class="cart-price-input" 
-                               value="${unitPrice.toFixed(2)}" 
-                               onclick="event.stopPropagation()"
-                               onfocus="this.select()"
-                               onchange="onCartPriceInputChange('${item.lineId}', this.value)" />
-                    `;
-                } else {
-                    priceDisplayHtml = `
-                        ${isDiscounted ? `<div class="cart-original-price">€ ${originalTotal.toFixed(2)}</div>` : ''}
-                        <div class="cart-price" style="${isDiscounted ? 'color: var(--danger-color); font-weight: 900;' : ''}" ondblclick="event.stopPropagation(); overridePrice('${item.lineId}', ${unitPrice})">€ ${currentTotal.toFixed(2)}</div>
-                    `;
-                }
-
-                const hasItemComment = !!item.comment;
-                const categoryTagHtml = item.mainProductName ? `<div class="cart-category-tag">${item.mainProductName.toUpperCase()}</div>` : '';
-
-                row.innerHTML = `
-                    <div class="cart-item-left">
-                        ${categoryTagHtml}
-                        <div class="cart-title">${item.name}</div>
-                        ${subDetails ? `<div class="cart-details">${subDetails.trim()}</div>` : ''}
-                        ${item.discount ? `<span class="promo-badge">${item.discount.type ? item.discount.type.toUpperCase() : ''} KORTING</span>` : (isDiscounted ? `<span class="promo-badge">PROMO</span>` : '')}
-                    </div>
-                    <div class="cart-item-right">
-                        <div class="price-block">
-                            ${priceDisplayHtml}
-                        </div>
-                        <div class="cart-controls">
-                            <button class="qty-btn minus" onclick="event.stopPropagation(); adjustQuantity('${item.lineId}', -1)">-</button>
-                            <span class="qty-display">${item.amount}</span>
-                            <button class="qty-btn" onclick="event.stopPropagation(); adjustQuantity('${item.lineId}', 1)">+</button>
-                            <button class="cart-comment-btn ${hasItemComment ? 'has-comment' : ''}" onclick="event.stopPropagation(); openItemCommentModal('${item.lineId}')">💬</button>
-                        </div>
-                    </div>
-                `;
-                fragment.appendChild(row);
-            });
-
-            container.innerHTML = "";
-            container.appendChild(fragment);
-
-            document.getElementById("itemCount").innerText = `${activeItemCount} ITEMS`;
-            document.getElementById("lblTotPrice").innerText = "€ " + optimisticSubtotal.toFixed(2);
-            
             const hasItems = activeItemCount > 0;
             const btnDel = document.getElementById("btnDel");
             const btnTak = document.getElementById("btnTak");
             const btnTab = document.getElementById("btnTab");
-            
+
             if (btnDel) btnDel.disabled = !hasItems;
             if (btnTak) btnTak.disabled = !hasItems;
             if (btnTab) btnTab.disabled = !hasItems;
-            
+
             document.getElementById("btnInchecken").disabled = !hasItems;
             document.getElementById("btnUitchecken").disabled = !hasItems;
+        }
 
+        // Full rebuild (used ONLY when loading an existing order)
+        window.loadExistingOrder = function(cartItems, existingComment, totalString) {
+            currentCart = cartItems || [];
+            cartItemMap.clear();
+            cartRowMap.clear();
+
+            document.getElementById("txtComment").value = existingComment || "";
+
+            const container = document.getElementById("cartContainer");
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < currentCart.length; i++) {
+                const item = currentCart[i];
+                if (item.action === 'D') continue;
+                cartItemMap.set(item.lineId, item);
+                const row = createCartRowElement(item);
+                cartRowMap.set(item.lineId, row);
+                fragment.appendChild(row);
+            }
+
+            container.replaceChildren(fragment);
+            updateCartHeaderAndButtons(totalString);
             container.scrollTop = container.scrollHeight;
+        };
+
+        // Targeted single-item add/edit from C#
+        function applyCartUpsert(msg) {
+            const container = document.getElementById("cartContainer");
+            const item = msg.item;
+            if (!item) return;
+
+            if (msg.oldLineId && msg.oldLineId !== item.lineId) {
+                const oldIdx = currentCart.findIndex(i => i.lineId === msg.oldLineId);
+                if (oldIdx >= 0) currentCart[oldIdx] = item;
+                else currentCart.push(item);
+
+                cartItemMap.delete(msg.oldLineId);
+                cartItemMap.set(item.lineId, item);
+
+                const oldRow = cartRowMap.get(msg.oldLineId);
+                cartRowMap.delete(msg.oldLineId);
+                if (oldRow) {
+                    populateCartRowElement(oldRow, item);
+                    cartRowMap.set(item.lineId, oldRow);
+                } else {
+                    const newRow = createCartRowElement(item);
+                    cartRowMap.set(item.lineId, newRow);
+                    container.appendChild(newRow);
+                }
+            } else if (cartRowMap.has(item.lineId)) {
+                const idx = currentCart.findIndex(i => i.lineId === item.lineId && i.action !== 'D');
+                if (idx >= 0) currentCart[idx] = item;
+                cartItemMap.set(item.lineId, item);
+
+                const existingRow = cartRowMap.get(item.lineId);
+                populateCartRowElement(existingRow, item);
+            } else {
+                currentCart.push(item);
+                cartItemMap.set(item.lineId, item);
+                const newRow = createCartRowElement(item);
+                cartRowMap.set(item.lineId, newRow);
+                container.appendChild(newRow);
+                if (msg.scrollToBottom !== false) {
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+
+            if (msg.prices) syncCompactPricesIntoState(msg.prices);
+            updateCartHeaderAndButtons(msg.total);
+        }
+
+        function syncCompactPricesIntoState(pricesList) {
+            for (let i = 0; i < pricesList.length; i++) {
+                const p = pricesList[i];
+                const item = cartItemMap.get(p.lineId);
+                if (!item) continue;
+
+                item.amount = p.amount;
+                item.lineTotal = p.lineTotal;
+                item.originalPrice = p.originalPrice;
+                item.priceModified = p.priceModified;
+                item.discount = p.discountType ? { type: p.discountType } : null;
+
+                const row = cartRowMap.get(p.lineId);
+                if (row) patchCartRowNumbers(row, item);
+            }
+        }
+
+        // Targeted O(1) numeric patch from C# (ignores stale intermediate echoes during rapid taps)
+        function applyCartPricesPatch(msg) {
+            if (msg.seq && msg.seq < cartMutationSeq) {
+                return;
+            }
+
+            if (msg.removedLineId) {
+                const row = cartRowMap.get(msg.removedLineId);
+                if (row) row.remove();
+                cartRowMap.delete(msg.removedLineId);
+                cartItemMap.delete(msg.removedLineId);
+                currentCart = currentCart.filter(i => i.lineId !== msg.removedLineId);
+            }
+
+            if (msg.prices) {
+                syncCompactPricesIntoState(msg.prices);
+            }
+
+            updateCartHeaderAndButtons(msg.total);
+        }
+
+        window.addProductToCart = function(product) {
+            const existingItem = cartItemMap.get(product.lineId);
+            if (existingItem && existingItem.action !== 'D') {
+                adjustQuantity(product.lineId, 1);
+            } else {
+                currentCart.push(product);
+                cartItemMap.set(product.lineId, product);
+                const container = document.getElementById("cartContainer");
+                const row = createCartRowElement(product);
+                cartRowMap.set(product.lineId, row);
+                container.appendChild(row);
+                updateCartHeaderAndButtons();
+                container.scrollTop = container.scrollHeight;
+                sendHostMessage({ action: "sync_cart", cart: currentCart });
+            }
+        };
+
+        window.updateTotalsDisplay = function(totalString) {
+            document.getElementById("lblTotPrice").textContent = "€ " + totalString;
+        };
+
+        function adjustQuantity(lineId, direction) {
+            const item = cartItemMap.get(lineId);
+            if (!item || item.action === 'D') return;
+
+            const seq = ++cartMutationSeq;
+
+            if (direction > 0) {
+                item.amount += 1;
+                if (item.action !== 'I') item.action = 'U';
+                patchCartRowNumbers(cartRowMap.get(lineId), item);
+            } else {
+                if (item.amount > 1) {
+                    item.amount -= 1;
+                    if (item.action !== 'I') item.action = 'U';
+                    patchCartRowNumbers(cartRowMap.get(lineId), item);
+                } else {
+                    const row = cartRowMap.get(lineId);
+                    if (row) row.remove();
+                    cartRowMap.delete(lineId);
+                    cartItemMap.delete(lineId);
+
+                    if (item.orderDetailId && item.orderDetailId !== 0) {
+                        item.action = 'D';
+                    } else {
+                        currentCart = currentCart.filter(i => i.lineId !== lineId);
+                    }
+                }
+            }
+
+            // Instant UI update without destroying DOM nodes or resetting scroll position
+            updateCartHeaderAndButtons();
+            sendHostMessage({ action: "adjust_qty", lineId: lineId, delta: direction, seq: seq });
         }
 
         function onCartPriceInputChange(lineId, newPriceVal) {
             const val = parseFloat(newPriceVal);
             if (!isNaN(val) && val >= 0) {
-                const item = currentCart.find(i => i.lineId === lineId);
+                const item = cartItemMap.get(lineId);
                 if (item) {
+                    const seq = ++cartMutationSeq;
                     item.lineTotal = val;
                     item.value = val;
                     item.priceModified = true;
                     if (item.action !== 'I' && item.orderDetailId !== 0) item.action = 'U';
-                    renderCartUI();
-                    syncCartToHost();
+                    patchCartRowNumbers(cartRowMap.get(lineId), item);
+                    updateCartHeaderAndButtons();
+                    sendHostMessage({ action: "set_item_price", lineId: lineId, price: val, seq: seq });
                 }
             }
         }
@@ -1115,7 +1454,7 @@
         /* --- ITEM COMMENT MODAL LOGIC --- */
         function openItemCommentModal(lineId) {
             activeCommentLineId = lineId;
-            const item = currentCart.find(i => i.lineId === lineId);
+            const item = cartItemMap.get(lineId);
             document.getElementById('txtItemComment').value = item && item.comment ? item.comment : '';
             document.getElementById('itemCommentModal').style.display = 'flex';
         }
@@ -1127,12 +1466,24 @@
 
         function saveItemComment() {
             if (!activeCommentLineId) return;
-            const item = currentCart.find(i => i.lineId === activeCommentLineId);
+            const item = cartItemMap.get(activeCommentLineId);
             if (item) {
                 item.comment = document.getElementById('txtItemComment').value.trim();
                 if (item.action !== 'I' && item.orderDetailId !== 0) item.action = 'U';
-                renderCartUI();
-                syncCartToHost();
+
+                const row = cartRowMap.get(activeCommentLineId);
+                if (row && row._refs) {
+                    const subDetails = buildSubDetailsText(item);
+                    if (row._refs.detailsEl) {
+                        row._refs.detailsEl.textContent = subDetails;
+                        row._refs.detailsEl.style.display = subDetails ? "" : "none";
+                    }
+                    if (row._refs.commentBtnEl) {
+                        row._refs.commentBtnEl.classList.toggle("has-comment", !!item.comment);
+                    }
+                }
+
+                sendHostMessage({ action: "set_item_comment", lineId: activeCommentLineId, comment: item.comment });
             }
             closeItemCommentModal();
         }
@@ -1148,13 +1499,12 @@
             list.forEach(slot => {
                 const opt = document.createElement("option");
                 opt.value = slot;
-                opt.innerText = slot;
+                opt.textContent = slot;
                 if (slot === "ZSM") opt.selected = true;
                 fragment.appendChild(opt);
             });
 
-            select.innerHTML = "";
-            select.appendChild(fragment);
+            select.replaceChildren(fragment);
         };
 
         function onTimeSelectChange(val) {
@@ -1246,14 +1596,16 @@
             if (!editingLineId) return;
             const val = parseFloat(document.getElementById('txtOverridePrice').value);
             if (!isNaN(val) && val >= 0) {
-                const item = currentCart.find(i => i.lineId === editingLineId);
+                const item = cartItemMap.get(editingLineId);
                 if (item) {
+                    const seq = ++cartMutationSeq;
                     item.lineTotal = val;
                     item.value = val;
                     item.priceModified = true;
                     if (item.action !== 'I' && item.orderDetailId !== 0) item.action = 'U';
-                    renderCartUI();
-                    syncCartToHost();
+                    patchCartRowNumbers(cartRowMap.get(editingLineId), item);
+                    updateCartHeaderAndButtons();
+                    sendHostMessage({ action: "set_item_price", lineId: editingLineId, price: val, seq: seq });
                 }
             }
             closePriceModal();
@@ -1273,12 +1625,11 @@
                 deliveryZonesList.forEach(z => {
                     const opt = document.createElement('option');
                     opt.value = z.postalcode || '';
-                    opt.innerText = `${z.name || ''} (${z.postalcode || ''})`;
+                    opt.textContent = `${z.name || ''} (${z.postalcode || ''})`;
                     if (z.isDefault) opt.selected = true;
                     zFrag.appendChild(opt);
                 });
-                select.innerHTML = '';
-                select.appendChild(zFrag);
+                select.replaceChildren(zFrag);
             }
 
             const payGrid = document.getElementById('paymentMethodsGrid');
@@ -1293,22 +1644,21 @@
                     
                     let html = '';
                     if (pm.image) {
-                        html += `<img src="${pm.image}" alt="${pm.name}" class="pay-method-img" />`;
+                        html += `<img src="${pm.image}" alt="${escapeHtml(pm.name)}" class="pay-method-img" />`;
                     }
-                    html += `<span class="pay-method-name">${pm.name || 'Contant'}</span>`;
+                    html += `<span class="pay-method-name">${escapeHtml(pm.name || 'Contant')}</span>`;
                     
                     btn.innerHTML = html;
                     btn.onclick = () => {
                         selectedPaymentMethodId = pm.id;
-                        document.querySelectorAll('#paymentMethodsGrid .pay-method-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('#paymentMethodsGrid .pay-method-btn.active').forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
                         updateOnlinePaymentButton(pm.name);
                     };
                     pFrag.appendChild(btn);
                 });
 
-                payGrid.innerHTML = '';
-                payGrid.appendChild(pFrag);
+                payGrid.replaceChildren(pFrag);
 
                 const defaultPm = pMethods.find(p => p.id === selectedPaymentMethodId);
                 updateOnlinePaymentButton(defaultPm ? defaultPm.name : '');
@@ -1371,23 +1721,32 @@
 
         async function loadStreetSuggestions(postalcode) {
             if (!postalcode) return;
+            const datalist = document.getElementById('streetSuggestions');
+            if (!datalist) return;
+
+            if (streetCache.has(postalcode)) {
+                renderStreetDatalist(datalist, streetCache.get(postalcode));
+                return;
+            }
+
             try {
                 const res = await fetch(`https://www.schoolvoorbeeld.be/geocrowl/streets.php?postalcode=${postalcode}&street=&city=&search=1&output=json`);
                 if (res.ok) {
                     const streets = await res.json();
-                    const datalist = document.getElementById('streetSuggestions');
-                    if (datalist) {
-                        const sFrag = document.createDocumentFragment();
-                        streets.forEach(s => {
-                            const opt = document.createElement('option');
-                            opt.value = s;
-                            sFrag.appendChild(opt);
-                        });
-                        datalist.innerHTML = '';
-                        datalist.appendChild(sFrag);
-                    }
+                    streetCache.set(postalcode, streets);
+                    renderStreetDatalist(datalist, streets);
                 }
             } catch(e) {}
+        }
+
+        function renderStreetDatalist(datalist, streets) {
+            const sFrag = document.createDocumentFragment();
+            for (let i = 0; i < streets.length; i++) {
+                const opt = document.createElement('option');
+                opt.value = streets[i];
+                sFrag.appendChild(opt);
+            }
+            datalist.replaceChildren(sFrag);
         }
 
         function onZoneSelectChange() {
@@ -1397,9 +1756,12 @@
         }
 
         function onPhoneInput() {
+            if (phoneDebounceTimer) clearTimeout(phoneDebounceTimer);
             const phone = document.getElementById('custPhone').value;
             if (phone.length >= 8) {
-                sendHostMessage({ action: "customer_lookup", phone: phone });
+                phoneDebounceTimer = setTimeout(() => {
+                    sendHostMessage({ action: "customer_lookup", phone: phone });
+                }, 200);
             }
         }
 
@@ -1429,7 +1791,7 @@
             if (isBancontact) {
                 btn.disabled = false;
                 btn.style.backgroundColor = '#8B5CF6';
-                btn.innerText = '📱 Online Betaling Starten (QR)';
+                btn.textContent = '📱 Online Betaling Starten (QR)';
             }
         }
 
@@ -1439,8 +1801,8 @@
 
         window.openOnlinePaymentModal = function(payload) {
             const data = payload || {};
-            document.getElementById('opAmount').innerText = `€ ${data.totPrice || '0.00'}`;
-            document.getElementById('opTxId').innerText = data.transactionId ? `ID: ${data.transactionId}` : '';
+            document.getElementById('opAmount').textContent = `€ ${data.totPrice || '0.00'}`;
+            document.getElementById('opTxId').textContent = data.transactionId ? `ID: ${data.transactionId}` : '';
 
             const img = document.getElementById('opQrImg');
             const ph = document.getElementById('opQrPlaceholder');
@@ -1470,7 +1832,7 @@
             const btnClose = document.getElementById('btnOpClose');
             const btnStart = document.getElementById('btnStartOnlinePayment');
 
-            txt.innerText = data.text || '';
+            txt.textContent = data.text || '';
             box.className = 'op-status-box';
 
             if (data.state === 'PAID') {
@@ -1478,32 +1840,32 @@
                 spinner.style.display = 'none';
                 icon.style.display = 'inline';
                 icon.style.color = '#10B981';
-                icon.innerText = '✓';
+                icon.textContent = '✓';
                 btnClose.style.backgroundColor = 'var(--success-color)';
-                btnClose.innerText = 'Verder gaan';
+                btnClose.textContent = 'Verder gaan';
                 if (btnStart) {
                     btnStart.disabled = true;
                     btnStart.style.backgroundColor = '#10B981';
-                    btnStart.innerText = '✓ Online Betaling Geslaagd';
+                    btnStart.textContent = '✓ Online Betaling Geslaagd';
                 }
             } else if (data.state === 'CANCEL' || data.state === 'ERROR') {
                 box.classList.add(data.state === 'CANCEL' ? 'cancel' : 'error');
                 spinner.style.display = 'none';
                 icon.style.display = 'inline';
                 icon.style.color = '#EF4444';
-                icon.innerText = '✕';
+                icon.textContent = '✕';
                 btnClose.style.backgroundColor = 'var(--danger-color)';
-                btnClose.innerText = 'Annuleren';
+                btnClose.textContent = 'Annuleren';
                 if (btnStart) {
                     btnStart.disabled = false;
                     btnStart.style.backgroundColor = '#EF4444';
-                    btnStart.innerText = '✕ Geannuleerd — Opnieuw Proberen';
+                    btnStart.textContent = '✕ Geannuleerd — Opnieuw Proberen';
                 }
             } else {
                 spinner.style.display = 'block';
                 icon.style.display = 'none';
                 btnClose.style.backgroundColor = 'var(--danger-color)';
-                btnClose.innerText = 'Annuleren';
+                btnClose.textContent = 'Annuleren';
             }
         };
 
@@ -1517,6 +1879,7 @@
         }
 
         function confirmCustomerCheckout() {
+            flushCommentState();
             const payload = {
                 phone: document.getElementById('custPhone').value,
                 firstName: document.getElementById('custFirstName').value,
@@ -1550,20 +1913,19 @@
                     btn.className = `pay-method-btn ${pm.id === selectedTablePaymentMethodId ? 'active' : ''}`;
                     let html = '';
                     if (pm.image) {
-                        html += `<img src="${pm.image}" alt="${pm.name}" class="pay-method-img" />`;
+                        html += `<img src="${pm.image}" alt="${escapeHtml(pm.name)}" class="pay-method-img" />`;
                     }
-                    html += `<span class="pay-method-name">${pm.name || 'Contant'}</span>`;
+                    html += `<span class="pay-method-name">${escapeHtml(pm.name || 'Contant')}</span>`;
                     btn.innerHTML = html;
                     btn.onclick = () => {
                         selectedTablePaymentMethodId = pm.id;
-                        document.querySelectorAll('#tablePaymentGrid .pay-method-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('#tablePaymentGrid .pay-method-btn.active').forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
                     };
                     pFrag.appendChild(btn);
                 });
 
-                payGrid.innerHTML = '';
-                payGrid.appendChild(pFrag);
+                payGrid.replaceChildren(pFrag);
             }
 
             const tableGrid = document.getElementById('tableGrid');
@@ -1574,7 +1936,7 @@
                     const card = document.createElement('div');
                     card.className = `table-card ${t.isOccupied ? 'occupied' : ''}`;
                     card.innerHTML = `
-                        <div>${t.name}</div>
+                        <div>${escapeHtml(t.name)}</div>
                         ${t.isOccupied ? '<div class="table-status-badge">BEZET</div>' : ''}
                     `;
                     card.onclick = () => {
@@ -1582,6 +1944,7 @@
                             alert("Tafel is reeds in gebruik");
                             return;
                         }
+                        flushCommentState();
                         sendHostMessage({
                             action: "table_submit",
                             tableId: t.id,
@@ -1592,8 +1955,7 @@
                     tFrag.appendChild(card);
                 });
 
-                tableGrid.innerHTML = '';
-                tableGrid.appendChild(tFrag);
+                tableGrid.replaceChildren(tFrag);
             }
 
             document.getElementById('tableModal').style.display = 'flex';
@@ -1601,25 +1963,6 @@
 
         function closeTableModal() {
             document.getElementById('tableModal').style.display = 'none';
-        }
-
-        function adjustQuantity(lineId, direction) {
-            const item = currentCart.find(i => i.lineId === lineId);
-            if (!item) return;
-            if (direction > 0) {
-                item.amount += 1;
-                if (item.action !== 'I') item.action = 'U';
-            } else {
-                if (item.amount > 1) {
-                    item.amount -= 1;
-                    if (item.action !== 'I') item.action = 'U';
-                } else {
-                    if (item.orderDetailId !== 0) item.action = 'D'; 
-                    else currentCart = currentCart.filter(i => i.lineId !== lineId);
-                }
-            }
-            renderCartUI();
-            syncCartToHost();
         }
 
         window.setOrderTypeUI = function(type) {
@@ -1634,26 +1977,43 @@
 
         function executeDirectOrder(type) {
             if (isTableMode) return;
-            const activeItems = currentCart.filter(i => i.action !== 'D');
-            if (activeItems.length === 0) return;
+            if (cartRowMap.size === 0) return;
 
+            flushCommentState();
             setOrderType(type);
             if (type === 'table') sendHostMessage({ action: "open_table_picker" });
             else sendHostMessage({ action: "open_customer_checkout" });
         }
 
-        function updateCommentState() { sendHostMessage({ action: "sync_comment", value: document.getElementById("txtComment").value }); }
-        function syncCartToHost() { sendHostMessage({ action: "sync_cart", cart: currentCart }); }
-        function notifyAction(actionId) { sendHostMessage({ action: "trigger_action", id: actionId }); }
+        function updateCommentState() {
+            if (commentDebounceTimer) clearTimeout(commentDebounceTimer);
+            commentDebounceTimer = setTimeout(() => {
+                commentDebounceTimer = null;
+                sendHostMessage({ action: "sync_comment", value: document.getElementById("txtComment").value });
+            }, 150);
+        }
 
-        /* --- MODIFIER MODAL TRANSPARENCY UI & LOGIC --- */
+        function flushCommentState() {
+            if (commentDebounceTimer) {
+                clearTimeout(commentDebounceTimer);
+                commentDebounceTimer = null;
+                sendHostMessage({ action: "sync_comment", value: document.getElementById("txtComment").value });
+            }
+        }
+
+        function notifyAction(actionId) {
+            flushCommentState();
+            sendHostMessage({ action: "trigger_action", id: actionId });
+        }
+
+        /* --- MODIFIER MODAL UI & LOGIC --- */
         window.openModifierModal = function(isEdit, lineId) { 
             isEditingCartItem = !!isEdit;
             activeEditingLineId = lineId || null;
 
             const submitBtn = document.getElementById('btnModalSubmit');
             if (submitBtn) {
-                submitBtn.innerText = isEditingCartItem ? "WIJZIGEN" : "VOEG TOE";
+                submitBtn.textContent = isEditingCartItem ? "WIJZIGEN" : "VOEG TOE";
             }
 
             document.getElementById('modifierModal').style.display = 'flex'; 
@@ -1670,7 +2030,7 @@
         };
         
         window.initProduct = function(data) { 
-            document.getElementById('lblModalProductTitle').innerText = data.productName.toUpperCase(); 
+            document.getElementById('lblModalProductTitle').textContent = data.productName.toUpperCase(); 
         };
 
         window.renderModalTypes = function(types) {
@@ -1700,19 +2060,18 @@
                 const btn = document.createElement("div");
                 btn.className = "type-btn" + (activeTypeId === t.id && activeIsProductExtra === t.isProductExtra ? " active" : "");
                 btn.id = "type_" + t.id + "_" + (t.isProductExtra ? "pe" : "e");
-                btn.innerText = t.name + badgeText;
+                btn.textContent = t.name + badgeText;
                 btn.onclick = () => selectType(t.id, t.isProductExtra);
                 fragment.appendChild(btn);
             });
 
-            container.innerHTML = "";
-            container.appendChild(fragment);
+            container.replaceChildren(fragment);
         }
 
         function selectType(typeId, isProductExtra) {
             activeTypeId = typeId;
             activeIsProductExtra = isProductExtra;
-            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.type-btn.active').forEach(b => b.classList.remove('active'));
             const targetBtn = document.getElementById("type_" + typeId + "_" + (isProductExtra ? "pe" : "e"));
             if (targetBtn) targetBtn.classList.add('active');
 
@@ -1769,7 +2128,8 @@
                 item.isProductExtra === isProductExtra && item.typeId === activeTypeId && item.prefix !== '-'
             ).length;
 
-            items.forEach(item => {
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
                 const card = document.createElement("div");
                 card.className = "mod-card";
 
@@ -1783,27 +2143,27 @@
                 }
 
                 card.innerHTML = `
-                    <div class="mod-name">${item.name}</div>
+                    <div class="mod-name">${escapeHtml(item.name)}</div>
                     <div class="mod-price" style="${priceLabel.startsWith('€ 0') ? 'color: var(--success-color); font-weight:900;' : ''}">${priceLabel}</div>
                 `;
                 card.onclick = () => {
                     sendHostMessage({ action: "modal_add_modifier", isProductExtra: isProductExtra, prefix: currentPrefix, rawData: item.rawData });
                 };
                 fragment.appendChild(card);
-            });
+            }
 
-            container.innerHTML = "";
-            container.appendChild(fragment);
+            container.replaceChildren(fragment);
             updateCategoryBanner();
         };
 
         window.renderSubCart = function(data) {
             currentSubCartItems = data.items || [];
-            document.getElementById('lblModalTotalPrice').innerText = "€ " + data.total.toFixed(2);
+            document.getElementById('lblModalTotalPrice').textContent = "€ " + data.total.toFixed(2);
             const container = document.getElementById("modalSubCartContainer");
             const fragment = document.createDocumentFragment();
 
-            data.items.forEach(item => {
+            for (let i = 0; i < currentSubCartItems.length; i++) {
+                const item = currentSubCartItems[i];
                 let tagHtml = "";
                 if (item.prefix === '-') {
                     tagHtml = `<span class="mod-item-badge without">- ZONDER</span>`;
@@ -1817,16 +2177,15 @@
                 row.className = `mod-cart-item ${item.color}`;
                 row.innerHTML = `
                     <div>
-                        <div class="mod-item-name">${item.displayName} ${tagHtml}</div>
+                        <div class="mod-item-name">${escapeHtml(item.displayName)} ${tagHtml}</div>
                         <div class="mod-item-price">€ ${item.price.toFixed(2)}</div>
                     </div>
                     <button class="btn-mod-remove" onclick="removeModifier(${item.uniqueId}, ${item.isProductExtra})">X</button>
                 `;
                 fragment.appendChild(row);
-            });
+            }
 
-            container.innerHTML = "";
-            container.appendChild(fragment);
+            container.replaceChildren(fragment);
             container.scrollTop = container.scrollHeight;
 
             updateTypesListUI();
@@ -1838,10 +2197,10 @@
 
         function setPrefix(prefix) {
             currentPrefix = prefix;
-            document.querySelectorAll('.prefix-btn').forEach(b => b.classList.remove('active'));
-            if(prefix === '+') document.querySelector('.prefix-btn.plus').classList.add('active');
-            if(prefix === '-') document.querySelector('.prefix-btn.minus').classList.add('active');
-            if(prefix === '> enkel') document.querySelector('.prefix-btn.enkel').classList.add('active');
+            document.querySelectorAll('.prefix-btn.active').forEach(b => b.classList.remove('active'));
+            if (prefix === '+') document.querySelector('.prefix-btn.plus').classList.add('active');
+            if (prefix === '-') document.querySelector('.prefix-btn.minus').classList.add('active');
+            if (prefix === '> enkel') document.querySelector('.prefix-btn.enkel').classList.add('active');
 
             if (activeTypeItems.length > 0) {
                 renderModalModifiers(activeTypeItems, activeIsProductExtra);
