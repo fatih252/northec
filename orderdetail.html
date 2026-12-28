@@ -214,6 +214,10 @@
             outline: none;
         }
 
+        .select-input:focus {
+            border-color: var(--primary-red);
+        }
+
         .select-input:disabled {
             background-color: #f1f5f9;
             color: var(--text-muted);
@@ -483,9 +487,9 @@
 
     <!-- Navigation Tabs -->
     <div class="tabs-header">
-        <button class="tab-btn active" onclick="switchTab('tab-delivery')">Levering & Betaling</button>
-        <button class="tab-btn" onclick="switchTab('tab-overview')">Overzicht & Items</button>
-        <button class="tab-btn" onclick="switchTab('tab-audit')">Wijzigingshistorie</button>
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-delivery')">Levering & Betaling</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-overview')">Overzicht & Items</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-audit')">Wijzigingshistorie</button>
     </div>
 
     <!-- Main Content Container -->
@@ -495,16 +499,25 @@
         <div id="tab-delivery" class="tab-pane active">
             <div class="cards-grid">
                 
-                <!-- Delivery & Time Details Card -->
+                <!-- Left Details Card -->
                 <div class="card">
-                    <div class="card-title">Levering Details</div>
+                    <div class="card-title" id="lblLeftCardTitle">Levering Details</div>
                     
                     <div class="detail-row">
                         <span class="label">Besteldatum</span>
                         <span class="value" id="lblOrderDate">--</span>
                     </div>
 
-                    <div class="detail-row">
+                    <!-- Table Selector Row (Exclusively for Table Orders / orderService == 6) -->
+                    <div class="detail-row" id="tableSelectRow" style="display: none;">
+                        <span class="label">Tafel</span>
+                        <div style="width: 60%;">
+                            <select id="cmbTable" class="select-input" onchange="onTableChanged()"></select>
+                        </div>
+                    </div>
+
+                    <!-- Desired & Planned Time Rows (Hidden for Table Orders) -->
+                    <div class="detail-row" id="desiredRow">
                         <span class="label" id="lblDesiredLabel">Gewenste Bezorging</span>
                         <span class="value" id="lblDesiredTime">--</span>
                     </div>
@@ -516,6 +529,12 @@
                             <span class="value-highlight" id="lblPlannedTime">--</span>
                             <button class="time-btn" onclick="adjustPlannedTime(15)">+15m</button>
                         </div>
+                    </div>
+
+                    <!-- Table/Takeaway Comment Row (shown when comment exists on non-delivery order) -->
+                    <div class="detail-row" id="rowGeneralComment" style="display: none;">
+                        <span class="label">Opmerking</span>
+                        <span class="value" id="lblGeneralComment" style="color: #b45309; font-style: italic;">--</span>
                     </div>
 
                     <!-- Customer & Address Details (Exclusively for Delivery Orders) -->
@@ -549,7 +568,6 @@
                 <div class="card">
                     <div class="card-title">Betaalstatus & Historie</div>
                     
-                    <!-- Selection Row to Change Payment Method (HIDDEN for Online Paid Orders) -->
                     <div class="detail-row" id="paymentMethodRow">
                         <span class="label">Betaalmethode</span>
                         <div style="width: 60%;">
@@ -559,7 +577,6 @@
                         </div>
                     </div>
 
-                    <!-- Online Payment Status Indicator -->
                     <div class="detail-row" id="onlineStatusRow" style="display: none;">
                         <span class="label">Online Betaalstatus</span>
                         <span class="value" id="lblOnlineStatus" style="padding: 4px 10px; border-radius: 6px; font-size: 13px;">--</span>
@@ -639,52 +656,52 @@
         let totalAmountVal = "0.00";
         let orderNumVal = "";
 
-        function switchTab(tabId) {
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener("message", (event) => {
+                const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+                if (!msg || !msg.type) return;
+
+                switch (msg.type) {
+                    case "render_data":
+                        window.renderData(msg.payload);
+                        break;
+                    case "update_online_status":
+                        applyOnlineStatusBadge(msg.onlineStatusText);
+                        break;
+                    case "revert_table_selection":
+                        const tblSel = document.getElementById("cmbTable");
+                        if (tblSel) tblSel.value = String(msg.tableId);
+                        break;
+                    case "update_title":
+                        document.getElementById("lblTitle").textContent = msg.title || "Order Details";
+                        break;
+                    case "show_alert":
+                        window.showAlert(msg.title, msg.message);
+                        break;
+                }
+            });
+        }
+
+        function switchTab(ev, tabId) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
 
-            event.currentTarget.classList.add('active');
+            if (ev && ev.currentTarget) ev.currentTarget.classList.add('active');
             document.getElementById(tabId).classList.add('active');
         }
 
-        window.renderData = function(data) {
-            document.getElementById('lblTitle').innerText = data.title || 'Order Details';
-            document.getElementById('lblService').innerText = data.serviceName || 'BEZORGING';
-
-            document.getElementById('lblOrderDate').innerText = data.orderDate || '--';
-            document.getElementById('lblDesiredTime').innerText = data.desiredTime || 'ZSM';
-
-            currentPlannedTime = data.plannedTime || data.desiredTime || 'ZSM';
-            document.getElementById('lblPlannedTime').innerText = currentPlannedTime;
-
-            document.getElementById('txtReceipt').innerText = data.receiptText || '';
-            document.getElementById('txtPaymentLog').value = data.paymentHistoryText || 'Geen betalingen gevonden';
-
-            isCanceledState = !!data.isCanceled;
-            totalAmountVal = data.totPriceFormatted || "0.00";
-            orderNumVal = data.orderNumber || "";
-
-            const paymentMethodStr = (data.paymentMethod || '').toLowerCase();
-            isOnlinePaidState = (paymentMethodStr === 'payonline' || paymentMethodStr === 'online' || !!data.isOnlinePaid);
-
-            // Hide payment method selection dropdown for online-paid orders
-            const pmRow = document.getElementById('paymentMethodRow');
-            if (pmRow) {
-                pmRow.style.display = isOnlinePaidState ? 'none' : 'flex';
-            }
-
-            // Render Online Betaalstatus Badge
+        function applyOnlineStatusBadge(statusText) {
             const onlineRow = document.getElementById('onlineStatusRow');
             const onlineStatusLbl = document.getElementById('lblOnlineStatus');
 
-            if (isOnlinePaidState && data.onlineStatusText) {
+            if (isOnlinePaidState && statusText) {
                 onlineRow.style.display = 'flex';
-                onlineStatusLbl.innerText = data.onlineStatusText;
+                onlineStatusLbl.textContent = statusText;
 
-                if (data.onlineStatusText.includes('TERUGBETAALD')) {
+                if (statusText.includes('TERUGBETAALD')) {
                     onlineStatusLbl.style.backgroundColor = '#fef3c7';
                     onlineStatusLbl.style.color = '#92400e';
-                } else if (data.onlineStatusText.includes('BETAALD')) {
+                } else if (statusText.includes('BETAALD')) {
                     onlineStatusLbl.style.backgroundColor = '#d1fae5';
                     onlineStatusLbl.style.color = '#065f46';
                 } else {
@@ -694,54 +711,122 @@
             } else {
                 onlineRow.style.display = 'none';
             }
+        }
+
+        window.renderData = function(data) {
+            document.getElementById('lblTitle').textContent = data.title || 'Order Details';
+            document.getElementById('lblService').textContent = data.serviceName || 'BEZORGING';
+
+            document.getElementById('lblOrderDate').textContent = data.orderDate || '--';
+            document.getElementById('lblDesiredTime').textContent = data.desiredTime || 'ZSM';
+
+            currentPlannedTime = data.plannedTime || data.desiredTime || 'ZSM';
+            document.getElementById('lblPlannedTime').textContent = currentPlannedTime;
+
+            document.getElementById('txtReceipt').textContent = data.receiptText || '';
+            document.getElementById('txtPaymentLog').value = data.paymentHistoryText || 'Geen betalingen gevonden';
+
+            isCanceledState = !!data.isCanceled;
+            totalAmountVal = data.totPriceFormatted || "0.00";
+            orderNumVal = data.orderNumber || "";
+
+            const paymentMethodStr = (data.paymentMethod || '').toLowerCase();
+            isOnlinePaidState = (paymentMethodStr === 'payonline' || paymentMethodStr === 'online' || !!data.isOnlinePaid);
+
+            const pmRow = document.getElementById('paymentMethodRow');
+            if (pmRow) {
+                pmRow.style.display = isOnlinePaidState ? 'none' : 'flex';
+            }
+
+            applyOnlineStatusBadge(data.onlineStatusText);
 
             // Populate Payment Methods Dropdown
             const pmSelect = document.getElementById('cmbPaymentMethod');
-            pmSelect.innerHTML = '';
+            const pmFrag = document.createDocumentFragment();
             if (data.paymentMethods && data.paymentMethods.length > 0) {
                 data.paymentMethods.forEach(pm => {
                     const opt = document.createElement('option');
                     opt.value = pm.id;
-                    opt.innerText = pm.name;
+                    opt.textContent = pm.name;
                     if (pm.id === data.selectedPaymentId) opt.selected = true;
-                    pmSelect.appendChild(opt);
+                    pmFrag.appendChild(opt);
                 });
             }
+            pmSelect.replaceChildren(pmFrag);
 
-            // Delivery vs Takeaway / Table Logic
-            const isTakeaway = (data.serviceName || '').toLowerCase().includes('afhaal') || (data.serviceName || '').toLowerCase().includes('tafel');
-            const isDelivery = !isTakeaway;
+            // Table vs Takeaway vs Delivery Layout
+            const isTableOrder = !!data.isTableOrder || data.orderService === 6 || (data.serviceName || '').toLowerCase().includes('tafel');
+            const isTakeaway = !isTableOrder && (data.serviceName || '').toLowerCase().includes('afhal');
+            const isDelivery = !isTableOrder && !isTakeaway;
 
-            document.getElementById('lblDesiredLabel').innerText = isTakeaway ? 'Gewenste Afhaling' : 'Gewenste Bezorging';
-            document.getElementById('lblPlannedLabel').innerText = isTakeaway ? 'Geplande Afhaling' : 'Geplande Bezorging';
+            const leftCardTitle = document.getElementById('lblLeftCardTitle');
+            const tableSelectRow = document.getElementById('tableSelectRow');
+            const cmbTable = document.getElementById('cmbTable');
+            const desiredRow = document.getElementById('desiredRow');
+            const plannedRow = document.getElementById('plannedRow');
+            const generalCommentRow = document.getElementById('rowGeneralComment');
+
+            if (isTableOrder) {
+                leftCardTitle.textContent = 'Tafel Details';
+                tableSelectRow.style.display = 'flex';
+                desiredRow.style.display = 'none';
+                plannedRow.style.display = 'none';
+
+                const tblFrag = document.createDocumentFragment();
+                if (data.tables && data.tables.length > 0) {
+                    data.tables.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t.id;
+                        opt.textContent = t.name;
+                        if (t.id === data.selectedTableId) opt.selected = true;
+                        tblFrag.appendChild(opt);
+                    });
+                }
+                cmbTable.replaceChildren(tblFrag);
+                cmbTable.disabled = isCanceledState;
+            } else {
+                leftCardTitle.textContent = isTakeaway ? 'Afhaling Details' : 'Levering Details';
+                tableSelectRow.style.display = 'none';
+                desiredRow.style.display = 'flex';
+                plannedRow.style.display = 'flex';
+                document.getElementById('lblDesiredLabel').textContent = isTakeaway ? 'Gewenste Afhaling' : 'Gewenste Bezorging';
+                document.getElementById('lblPlannedLabel').textContent = isTakeaway ? 'Geplande Afhaling' : 'Geplande Bezorging';
+            }
 
             // Show Customer & Delivery Details ONLY for Delivery orders
             const deliverySection = document.getElementById('deliveryCustomerSection');
             if (isDelivery) {
+                generalCommentRow.style.display = 'none';
                 deliverySection.style.display = 'flex';
-                document.getElementById('lblClientName').innerText = data.clientName || '--';
-                document.getElementById('lblClientAddress').innerText = data.clientAddress || '--';
-                document.getElementById('lblClientCity').innerText = data.clientCity || '--';
-                document.getElementById('lblClientPhone').innerText = data.clientPhone || '--';
+                document.getElementById('lblClientName').textContent = data.clientName || '--';
+                document.getElementById('lblClientAddress').textContent = data.clientAddress || '--';
+                document.getElementById('lblClientCity').textContent = data.clientCity || '--';
+                document.getElementById('lblClientPhone').textContent = data.clientPhone || '--';
 
                 const commentRow = document.getElementById('rowComment');
                 if (data.comment && data.comment.trim().length > 0) {
                     commentRow.style.display = 'flex';
-                    document.getElementById('lblClientComment').innerText = data.comment;
+                    document.getElementById('lblClientComment').textContent = data.comment;
                 } else {
                     commentRow.style.display = 'none';
                 }
             } else {
                 deliverySection.style.display = 'none';
+                if (data.comment && data.comment.trim().length > 0) {
+                    generalCommentRow.style.display = 'flex';
+                    document.getElementById('lblGeneralComment').textContent = data.comment;
+                } else {
+                    generalCommentRow.style.display = 'none';
+                }
             }
 
-            // Hide time buttons if both desired and planned times are ZSM
+            // Hide time buttons if table order, canceled, or both desired & planned times are ZSM
             const isDesiredZsm = (!data.desiredTime || data.desiredTime.trim().toUpperCase() === 'ZSM');
             const isPlannedZsm = (!data.plannedTime || data.plannedTime.trim().toUpperCase() === 'ZSM');
             const isBothZsm = isDesiredZsm && isPlannedZsm;
 
             const timeButtons = document.querySelectorAll('.time-btn');
-            if (isCanceledState || isBothZsm) {
+            if (isCanceledState || isTableOrder || (isBothZsm && !data.hasUserAgent)) {
                 timeButtons.forEach(btn => btn.style.display = 'none');
             } else {
                 timeButtons.forEach(btn => btn.style.display = 'inline-flex');
@@ -756,10 +841,7 @@
                 if (pmSelect) pmSelect.disabled = true;
                 if (btnCancel) btnCancel.style.display = 'none';
                 if (btnEdit) btnEdit.style.display = 'none';
-
-                if (btnRefund) {
-                    btnRefund.style.display = isOnlinePaidState ? 'inline-flex' : 'none';
-                }
+                if (btnRefund) btnRefund.style.display = isOnlinePaidState ? 'inline-flex' : 'none';
             } else {
                 if (pmSelect) pmSelect.disabled = false;
                 if (btnCancel) btnCancel.style.display = 'inline-flex';
@@ -767,19 +849,26 @@
                 if (btnRefund) btnRefund.style.display = 'none';
             }
 
-            // Render Human-Readable Audit Logs
             renderAuditLogs(data.auditLogs);
         };
 
-        /* --- HUMAN-READABLE AUDIT LOG RENDERER --- */
+        function onTableChanged() {
+            if (isCanceledState) return;
+            const tableId = parseInt(document.getElementById('cmbTable').value, 10);
+            if (!isNaN(tableId)) {
+                sendAction('change_table', { tableId: tableId });
+            }
+        }
+
         function renderAuditLogs(logs) {
             const container = document.getElementById('auditListContainer');
-            container.innerHTML = '';
 
             if (!logs || logs.length === 0) {
                 container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Geen wijzigingen gevonden</div>`;
                 return;
             }
+
+            const fragment = document.createDocumentFragment();
 
             logs.forEach(log => {
                 const card = document.createElement('div');
@@ -800,61 +889,50 @@
 
                 let hasContent = false;
 
-                // 1. Quantity Changes
                 if (delta.quantity_changes && delta.quantity_changes.length > 0) {
                     hasContent = true;
-                    html += `<div class="audit-section">
-                        <span class="audit-section-label">Aantal Gewijzigd</span>`;
+                    html += `<div class="audit-section"><span class="audit-section-label">Aantal Gewijzigd</span>`;
                     delta.quantity_changes.forEach(q => {
                         const diffSign = q.delta > 0 ? `+${q.delta}` : `${q.delta}`;
                         html += `
                             <div class="audit-item">
                                 <span class="badge-changed">${q.old_amount}x ➔ ${q.new_amount}x (${diffSign})</span>
                                 <span style="font-weight: 700;">${q.name}</span>
-                            </div>
-                        `;
+                            </div>`;
                     });
                     html += `</div>`;
                 }
 
-                // 2. Added Items
                 if (delta.added_items && delta.added_items.length > 0) {
                     hasContent = true;
-                    html += `<div class="audit-section">
-                        <span class="audit-section-label">Toegevoegd</span>`;
+                    html += `<div class="audit-section"><span class="audit-section-label">Toegevoegd</span>`;
                     delta.added_items.forEach(item => {
                         let extrasText = item.extras && item.extras.length > 0 ? ` (${item.extras.join(', ')})` : '';
                         html += `
                             <div class="audit-item">
                                 <span class="badge-added">+${item.amount}x</span>
                                 <span style="font-weight: 700;">${item.name}${extrasText}</span>
-                            </div>
-                        `;
+                            </div>`;
                     });
                     html += `</div>`;
                 }
 
-                // 3. Removed Items
                 if (delta.removed_items && delta.removed_items.length > 0) {
                     hasContent = true;
-                    html += `<div class="audit-section">
-                        <span class="audit-section-label">Verwijderd</span>`;
+                    html += `<div class="audit-section"><span class="audit-section-label">Verwijderd</span>`;
                     delta.removed_items.forEach(item => {
                         html += `
                             <div class="audit-item">
                                 <span class="badge-removed">-${item.amount}x</span>
                                 <span style="font-weight: 700; text-decoration: line-through;">${item.name}</span>
-                            </div>
-                        `;
+                            </div>`;
                     });
                     html += `</div>`;
                 }
 
-                // 4. Modifier / Option Changes
                 if (delta.modifier_changes && delta.modifier_changes.length > 0) {
                     hasContent = true;
-                    html += `<div class="audit-section">
-                        <span class="audit-section-label">Extra's / Opties Gewijzigd</span>`;
+                    html += `<div class="audit-section"><span class="audit-section-label">Extra's / Opties Gewijzigd</span>`;
                     delta.modifier_changes.forEach(m => {
                         let details = [];
                         if (m.added_extras && m.added_extras.length > 0) {
@@ -867,13 +945,11 @@
                             <div class="audit-item">
                                 <span class="badge-changed">Extra's</span>
                                 <span style="font-weight: 700;">${m.name}: ${details.join(' | ')}</span>
-                            </div>
-                        `;
+                            </div>`;
                     });
                     html += `</div>`;
                 }
 
-                // 5. Header Changes (Comment / Total Price)
                 if (delta.header) {
                     let headerParts = [];
                     if (delta.header.new_tot_price !== undefined && delta.header.new_tot_price !== null) {
@@ -886,9 +962,7 @@
                         hasContent = true;
                         html += `<div class="audit-section">
                             <span class="audit-section-label">Algemeen</span>
-                            <div style="font-size: 13px; color: var(--text-dark); padding-top: 2px;">
-                                ${headerParts.join(' | ')}
-                            </div>
+                            <div style="font-size: 13px; color: var(--text-dark); padding-top: 2px;">${headerParts.join(' | ')}</div>
                         </div>`;
                     }
                 }
@@ -899,11 +973,12 @@
 
                 html += `</div>`;
                 card.innerHTML = html;
-                container.appendChild(card);
+                fragment.appendChild(card);
             });
+
+            container.replaceChildren(fragment);
         }
 
-        /* --- TOUCH MODAL CONTROL FUNCTIONS --- */
         function openCancelModal() {
             showConfirm("Bestelling Annuleren", "Weet u zeker dat u deze bestelling wilt annuleren?", () => {
                 sendAction('confirm_cancel_order');
@@ -921,8 +996,8 @@
         }
 
         function showConfirm(title, message, callback) {
-            document.getElementById('confirmModalTitle').innerText = title;
-            document.getElementById('confirmModalBody').innerText = message;
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalBody').textContent = message;
             pendingConfirmCallback = callback;
             document.getElementById('confirm-dialog-modal').classList.add('active');
         }
@@ -941,8 +1016,8 @@
         }
 
         window.showAlert = function(title, message) {
-            document.getElementById('alertModalTitle').innerText = title || "Melding";
-            document.getElementById('alertModalBody').innerText = message || "";
+            document.getElementById('alertModalTitle').textContent = title || "Melding";
+            document.getElementById('alertModalBody').textContent = message || "";
             document.getElementById('alert-dialog-modal').classList.add('active');
         };
 
@@ -971,7 +1046,7 @@
             const newMins = String(now.getMinutes()).padStart(2, '0');
             currentPlannedTime = `${newHours}:${newMins}`;
 
-            document.getElementById('lblPlannedTime').innerText = currentPlannedTime;
+            document.getElementById('lblPlannedTime').textContent = currentPlannedTime;
 
             sendAction('update_planned_time', { newTime: currentPlannedTime });
         }
@@ -980,10 +1055,6 @@
             if (isCanceledState) return;
             const pmId = parseInt(document.getElementById('cmbPaymentMethod').value, 10);
             sendAction('change_payment_method', { paymentMethodId: pmId });
-        }
-
-        function refundOnlineOrder() {
-            sendAction('refund_paynl');
         }
 
         function sendAction(actionName, extraData = {}) {
