@@ -71,6 +71,12 @@
             gap: 15px; 
             align-content: start; 
         }
+
+        /* Expanded tile height when Properties.Settings.Default.ProductImage is enabled */
+        body.with-product-images .products-area {
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            grid-auto-rows: clamp(185px, 22vh, 225px);
+        }
         
         .product-card { 
             background-color: var(--surface-color); 
@@ -86,6 +92,43 @@
             contain: layout style paint;
         }
         .product-card:active { border-color: var(--primary-color); background-color: var(--border-color); }
+
+        .product-card.has-thumb {
+            padding: 0 0 24px 0;
+        }
+
+        .product-thumb-wrap {
+            width: 100%;
+            height: 92px;
+            flex-shrink: 0;
+            background-color: #151D2C;
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        .product-card-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card.has-thumb .product-card-body {
+            padding: 8px 12px 6px 12px;
+        }
+
         .product-name { 
             font-size: var(--product-font-size); 
             font-weight: 800; 
@@ -96,6 +139,10 @@
             -webkit-box-orient: vertical; 
             overflow: hidden; 
         }
+        .product-card.has-thumb .product-name {
+            -webkit-line-clamp: 2;
+        }
+
         .product-price { 
             font-size: 22px; 
             font-weight: 900; 
@@ -103,7 +150,12 @@
             margin-top: auto; 
             text-align: right; 
         }
+        .product-card.has-thumb .product-price {
+            font-size: 20px;
+        }
+
         .color-accent { position: absolute; bottom: 0; left: 0; right: 0; height: 24px; }
+        .product-card.has-thumb .color-accent { height: 18px; }
 
         /* 3. Checkout Cart Zone */
         .checkout-zone { width: 450px; flex-shrink: 0; background-color: var(--surface-color); border-left: 2px solid var(--border-color); display: flex; flex-direction: column; z-index: 10; height: 100%; }
@@ -852,11 +904,11 @@
 
     <script>
         let currentCart = [];
-        // O(1) lookup maps for cart data & keyed DOM elements
         const cartItemMap = new Map();
         const cartRowMap = new Map();
         let cartMutationSeq = 0;
 
+        let showProductImages = false;
         let currentOrderType = 'delivery'; 
         let isTableMode = false;
         
@@ -909,7 +961,6 @@
             if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(payload);
         }
 
-        // Fast structured JSON message receiver from C# PostWebMessageAsJson
         if (window.chrome && window.chrome.webview) {
             window.chrome.webview.addEventListener("message", (event) => {
                 const msg = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
@@ -917,11 +968,19 @@
 
                 switch (msg.type) {
                     case "init_lookup":
+                        showProductImages = !!msg.showProductImages;
+                        document.body.classList.toggle("with-product-images", showProductImages);
                         if (msg.categories) window.renderCategories(msg.categories);
                         if (msg.timeSlots) window.renderTimeSlots(msg.timeSlots);
                         break;
                     case "render_products":
                         window.renderProducts(msg.products || []);
+                        break;
+                    case "product_image_ready":
+                        patchProductCardThumbnail(msg.productId, msg.imageUrl);
+                        break;
+                    case "product_image_missing":
+                        removeProductCardThumbnail(msg.productId);
                         break;
                     case "cart_full":
                         window.loadExistingOrder(msg.cart || [], msg.comment || "", msg.total);
@@ -966,7 +1025,6 @@
             sendHostMessage({ action: "ui_ready" });
         });
 
-        // Single delegated event listener on #cartContainer instead of 4-5 closures per row
         function initCartDelegation() {
             const container = document.getElementById("cartContainer");
             if (!container) return;
@@ -1065,17 +1123,73 @@
             if (categories.length > 0) document.getElementById("cat_" + categories[0].main_product_id).click();
         };
 
+        window.onProductThumbError = function(imgEl) {
+            const card = imgEl.closest(".product-card");
+            const wrap = imgEl.closest(".product-thumb-wrap");
+            if (wrap) wrap.remove();
+            if (card) card.classList.remove("has-thumb");
+        };
+
+        function patchProductCardThumbnail(productId, imageUrl) {
+            if (!showProductImages || !productId || !imageUrl) return;
+            const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+            if (!card) return;
+
+            card.classList.add("has-thumb");
+            let wrap = card.querySelector(".product-thumb-wrap");
+            if (!wrap) {
+                wrap = document.createElement("div");
+                wrap.className = "product-thumb-wrap";
+                card.insertBefore(wrap, card.firstChild);
+            }
+
+            let img = wrap.querySelector("img.product-thumb");
+            if (!img) {
+                img = document.createElement("img");
+                img.className = "product-thumb";
+                img.alt = "";
+                img.decoding = "async";
+                img.onerror = function() { window.onProductThumbError(this); };
+                wrap.appendChild(img);
+            }
+            img.src = imageUrl;
+        }
+
+        function removeProductCardThumbnail(productId) {
+            const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+            if (!card) return;
+            const wrap = card.querySelector(".product-thumb-wrap");
+            if (wrap) wrap.remove();
+            card.classList.remove("has-thumb");
+        }
+
         window.renderProducts = function(products) {
             const container = document.getElementById("productsContainer");
             const fragment = document.createDocumentFragment();
             for (let i = 0; i < products.length; i++) {
                 const prod = products[i];
                 const card = document.createElement("div");
-                card.className = "product-card";
+                card.dataset.productId = prod.product_id;
+
                 const hexColor = prod.color ? prod.color : "var(--primary-color)";
+                const useThumb = showProductImages && !!prod.hasImage;
+                card.className = useThumb ? "product-card has-thumb" : "product-card";
+
+                let thumbHtml = "";
+                if (useThumb) {
+                    thumbHtml = `
+                        <div class="product-thumb-wrap">
+                            ${prod.imageUrl ? `<img src="${escapeHtml(prod.imageUrl)}" alt="" class="product-thumb" decoding="async" onerror="window.onProductThumbError(this)" />` : ''}
+                        </div>
+                    `;
+                }
+
                 card.innerHTML = `
-                    <div class="product-name">${escapeHtml(prod.name)}</div>
-                    <div class="product-price">€ ${parseFloat(prod.pos_value).toFixed(2)}</div>
+                    ${thumbHtml}
+                    <div class="product-card-body">
+                        <div class="product-name">${escapeHtml(prod.name)}</div>
+                        <div class="product-price">€ ${parseFloat(prod.pos_value).toFixed(2)}</div>
+                    </div>
                     <div class="color-accent" style="background-color: ${hexColor}"></div>
                 `;
                 card.onclick = () => sendHostMessage({ action: "product_clicked", product: prod });
@@ -1178,7 +1292,6 @@
                 </div>
             `;
 
-            // Cache child references on the DOM node for instant O(1) text updates
             row._refs = {
                 qtyEl: row.querySelector(".qty-display"),
                 priceEl: row.querySelector(".cart-price"),
@@ -1190,7 +1303,6 @@
             };
         }
 
-        // Fast in-place patch of a single row's numbers (zero innerHTML parsing, zero node creation)
         function patchCartRowNumbers(row, item) {
             if (!row || !row._refs) return;
             const refs = row._refs;
@@ -1270,7 +1382,6 @@
             document.getElementById("btnUitchecken").disabled = !hasItems;
         }
 
-        // Full rebuild (used ONLY when loading an existing order)
         window.loadExistingOrder = function(cartItems, existingComment, totalString) {
             currentCart = cartItems || [];
             cartItemMap.clear();
@@ -1295,7 +1406,6 @@
             container.scrollTop = container.scrollHeight;
         };
 
-        // Targeted single-item add/edit from C#
         function applyCartUpsert(msg) {
             const container = document.getElementById("cartContainer");
             const item = msg.item;
@@ -1358,7 +1468,6 @@
             }
         }
 
-        // Targeted O(1) numeric patch from C# (ignores stale intermediate echoes during rapid taps)
         function applyCartPricesPatch(msg) {
             if (msg.seq && msg.seq < cartMutationSeq) {
                 return;
@@ -1429,7 +1538,6 @@
                 }
             }
 
-            // Instant UI update without destroying DOM nodes or resetting scroll position
             updateCartHeaderAndButtons();
             sendHostMessage({ action: "adjust_qty", lineId: lineId, delta: direction, seq: seq });
         }
