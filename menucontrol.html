@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Northec POS - Menu & Productbeheer</title>
+    <link rel="preconnect" href="https://cdn.northec.be" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.northec.be">
     <style>
         :root {
             --bg-color: #111827;
@@ -641,7 +643,7 @@
             color: white;
         }
 
-        /* Product Image Preview & Modify Card */
+        /* Product Image Preview, Modify & Delete Card */
         .image-manager-card {
             display: flex;
             align-items: center;
@@ -704,16 +706,22 @@
             color: var(--success-color);
         }
 
+        .image-btn-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
         .btn-upload-photo {
-            padding: 14px 16px;
+            flex: 1;
+            padding: 14px 14px;
             background-color: var(--purple-color);
             color: white;
             border: none;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
             cursor: pointer;
             text-transform: uppercase;
-            width: 100%;
         }
         .btn-upload-photo:active:not(:disabled) {
             background-color: var(--purple-active);
@@ -726,6 +734,26 @@
             background-color: var(--warning-active);
         }
         .btn-upload-photo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-delete-photo {
+            display: none;
+            padding: 14px 14px;
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .btn-delete-photo:active:not(:disabled) {
+            background-color: var(--danger-active);
+        }
+        .btn-delete-photo:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
@@ -1019,7 +1047,7 @@
                     </div>
                 </div>
 
-                <!-- COLOR & WEBP IMAGE PREVIEW / MODIFY -->
+                <!-- COLOR & WEBP IMAGE PREVIEW / MODIFY / DELETE -->
                 <div class="form-grid-2" style="align-items: stretch;">
                     <div class="field-group">
                         <label class="field-label">Knopkleur op Kassa</label>
@@ -1035,9 +1063,14 @@
                             </div>
                             <div class="image-manager-actions">
                                 <div class="image-status-line" id="prodImageStatus">Nog geen afbeelding</div>
-                                <button type="button" class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">
-                                    📷 Afbeelding uploaden
-                                </button>
+                                <div class="image-btn-row">
+                                    <button type="button" class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">
+                                        📷 Afbeelding uploaden
+                                    </button>
+                                    <button type="button" class="btn-delete-photo" id="btnDeleteImage" title="Verwijder afbeelding" onclick="triggerImageDelete()">
+                                        🗑 Verwijder
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1161,6 +1194,11 @@
                     prodState.is_uploading = false;
                     if (msg.productId === prodState.product_id) {
                         showResolvedProductImage(msg.dataUrl, `✓ Actief (${msg.remotePath})`);
+                    }
+                } else if (msg.type === 'product_image_deleted') {
+                    prodState.is_uploading = false;
+                    if (msg.productId === prodState.product_id) {
+                        showEmptyProductImage('Nog geen afbeelding');
                     }
                 }
             });
@@ -1673,7 +1711,7 @@
         }
 
         // =========================================================
-        // PRODUCT MODAL & PUBLIC CDN IMAGE PREVIEW
+        // PRODUCT MODAL & PUBLIC CDN IMAGE PREVIEW / UPLOAD / DELETE
         // =========================================================
         function requestProductModal(prodId) {
             if (categories.length === 0) {
@@ -1751,6 +1789,7 @@
             const ph = document.getElementById('prodImagePlaceholder');
             const status = document.getElementById('prodImageStatus');
             const btn = document.getElementById('btnUploadImage');
+            const btnDel = document.getElementById('btnDeleteImage');
 
             img.onload = null;
             img.onerror = null;
@@ -1759,6 +1798,8 @@
             ph.style.display = 'block';
             card.classList.remove('has-image');
             btn.className = 'btn-upload-photo';
+            btnDel.style.display = 'none';
+            btnDel.disabled = false;
 
             if (prodState.product_id === 0) {
                 ph.innerText = 'Sla eerst op';
@@ -1776,7 +1817,8 @@
                 status.className = 'image-status-line';
                 status.innerText = 'Afbeelding laden...';
                 btn.className = 'btn-upload-photo modify-mode';
-                btn.innerText = '✎ Afbeelding wijzigen';
+                btn.innerText = '✎ Wijzigen';
+                btnDel.style.display = 'block';
 
                 img.onload = () => {
                     img.onload = null;
@@ -1803,6 +1845,7 @@
             const ph = document.getElementById('prodImagePlaceholder');
             const status = document.getElementById('prodImageStatus');
             const btn = document.getElementById('btnUploadImage');
+            const btnDel = document.getElementById('btnDeleteImage');
 
             img.onload = null;
             img.onerror = null;
@@ -1815,7 +1858,9 @@
             status.innerText = statusText || '✓ WebP afbeelding actief';
             btn.disabled = false;
             btn.className = 'btn-upload-photo modify-mode';
-            btn.innerText = '✎ Afbeelding wijzigen';
+            btn.innerText = '✎ Wijzigen';
+            btnDel.disabled = false;
+            btnDel.style.display = 'block';
         }
 
         function showEmptyProductImage(statusText) {
@@ -1825,6 +1870,7 @@
             const ph = document.getElementById('prodImagePlaceholder');
             const status = document.getElementById('prodImageStatus');
             const btn = document.getElementById('btnUploadImage');
+            const btnDel = document.getElementById('btnDeleteImage');
 
             img.onload = null;
             img.onerror = null;
@@ -1839,6 +1885,7 @@
             btn.disabled = false;
             btn.className = 'btn-upload-photo';
             btn.innerText = '📷 Afbeelding uploaden';
+            btnDel.style.display = 'none';
         }
 
         function triggerImageUpload() {
@@ -1846,19 +1893,28 @@
             sendHostMessage({ action: 'upload_product_image', productId: prodState.product_id });
         }
 
+        function triggerImageDelete() {
+            if (prodState.product_id <= 0 || prodState.is_uploading || !prodState.has_image) return;
+            if (!confirm('Weet u zeker dat u de afbeelding voor dit product wilt verwijderen?')) return;
+            sendHostMessage({ action: 'delete_product_image', productId: prodState.product_id });
+        }
+
         window.setUploadState = function(isUploading, customLabel) {
             prodState.is_uploading = isUploading;
             const btn = document.getElementById('btnUploadImage');
+            const btnDel = document.getElementById('btnDeleteImage');
             const status = document.getElementById('prodImageStatus');
             btn.disabled = isUploading;
+            btnDel.disabled = isUploading;
 
             if (isUploading) {
-                btn.innerText = `⏳ ${customLabel || 'Bezig met laden...'}`;
+                btn.innerText = `⏳ ${customLabel || 'Bezig...'}`;
                 status.className = 'image-status-line';
                 status.innerText = customLabel || 'Bezig met verwerken...';
             } else {
                 btn.className = prodState.has_image ? 'btn-upload-photo modify-mode' : 'btn-upload-photo';
-                btn.innerText = prodState.has_image ? '✎ Afbeelding wijzigen' : '📷 Afbeelding uploaden';
+                btn.innerText = prodState.has_image ? '✎ Wijzigen' : '📷 Afbeelding uploaden';
+                btnDel.style.display = prodState.has_image ? 'block' : 'none';
             }
         };
 
