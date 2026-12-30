@@ -16,6 +16,7 @@
             --warning-color: #F59E0B;
             --warning-active: #D97706;
             --purple-color: #8B5CF6;
+            --purple-active: #7C3AED;
             --danger-color: #EF4444;
             --danger-active: #DC2626;
             --text-main: #F9FAFB;
@@ -508,7 +509,7 @@
         .modal-card {
             background-color: var(--surface-color);
             border: 2px solid var(--border-color);
-            width: 880px;
+            width: 920px;
             max-width: 96vw;
             max-height: 95vh;
             display: flex;
@@ -518,7 +519,7 @@
         .modal-card.narrow { width: 680px; }
 
         .modal-header {
-            padding: 22px 28px;
+            padding: 20px 28px;
             background-color: var(--bg-color);
             border-bottom: 2px solid var(--border-color);
             display: flex;
@@ -541,11 +542,11 @@
         }
 
         .modal-body {
-            padding: 26px 28px;
+            padding: 22px 28px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 20px;
         }
 
         .form-grid-2 {
@@ -574,7 +575,7 @@
         }
 
         .field-input {
-            padding: 17px 18px;
+            padding: 16px 18px;
             font-size: 21px;
             font-weight: 700;
             background-color: var(--bg-color);
@@ -596,8 +597,8 @@
         }
 
         .swatch {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             border: 2px solid var(--border-color);
             cursor: pointer;
             display: flex;
@@ -613,8 +614,8 @@
         }
 
         .custom-color-input {
-            width: 56px;
-            height: 50px;
+            width: 54px;
+            height: 48px;
             border: 2px solid var(--border-color);
             background: var(--bg-color);
             cursor: pointer;
@@ -623,7 +624,7 @@
 
         /* Modal Toggle Buttons */
         .check-card {
-            padding: 18px;
+            padding: 16px 18px;
             background-color: var(--bg-color);
             border: 2px solid var(--border-color);
             display: flex;
@@ -638,6 +639,95 @@
             border-color: var(--success-color);
             background-color: rgba(16, 185, 129, 0.16);
             color: white;
+        }
+
+        /* Product Image Preview & Modify Card */
+        .image-manager-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 12px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+        }
+        .image-manager-card.has-image {
+            border-color: var(--success-color);
+        }
+
+        .image-thumb-box {
+            width: 96px;
+            height: 96px;
+            flex-shrink: 0;
+            background-color: var(--surface-alt);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+        .image-thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+        .image-thumb-placeholder {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-align: center;
+            text-transform: uppercase;
+            padding: 6px;
+            line-height: 1.25;
+        }
+
+        .image-manager-actions {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-status-line {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .image-status-line.ready {
+            color: var(--success-color);
+        }
+
+        .btn-upload-photo {
+            padding: 14px 16px;
+            background-color: var(--purple-color);
+            color: white;
+            border: none;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+        }
+        .btn-upload-photo:active:not(:disabled) {
+            background-color: var(--purple-active);
+        }
+        .btn-upload-photo.modify-mode {
+            background-color: var(--warning-color);
+            color: #111827;
+        }
+        .btn-upload-photo.modify-mode:active:not(:disabled) {
+            background-color: var(--warning-active);
+        }
+        .btn-upload-photo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         /* Mode / Target Pills in Bulk Price Modal */
@@ -698,7 +788,7 @@
             background-color: var(--bg-color);
         }
         .vat-pill {
-            padding: 16px 6px;
+            padding: 15px 6px;
             text-align: center;
             font-size: 18px;
             font-weight: 900;
@@ -720,7 +810,7 @@
 
         .btn-modal {
             flex: 1;
-            padding: 24px;
+            padding: 22px;
             font-size: 21px;
             font-weight: 900;
             border: none;
@@ -731,22 +821,6 @@
         .btn-modal-cancel { background-color: var(--border-color); }
         .btn-modal-save { background-color: var(--success-color); }
         .btn-modal-save:active { background-color: var(--success-active); }
-
-        .btn-upload-photo {
-            padding: 18px 22px;
-            background-color: var(--purple-color);
-            color: white;
-            border: none;
-            font-size: 18px;
-            font-weight: 900;
-            cursor: pointer;
-            text-transform: uppercase;
-            width: 100%;
-        }
-        .btn-upload-photo:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
 
         .toast {
             position: fixed;
@@ -945,14 +1019,27 @@
                     </div>
                 </div>
 
-                <!-- COLOR & IMAGE UPLOAD -->
-                <div class="form-grid-2" style="align-items: end;">
+                <!-- COLOR & WEBP IMAGE PREVIEW / MODIFY -->
+                <div class="form-grid-2" style="align-items: stretch;">
                     <div class="field-group">
                         <label class="field-label">Knopkleur op Kassa</label>
                         <div class="color-palette" id="prodColorPalette"></div>
                     </div>
+
                     <div class="field-group">
-                        <button class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">📷 Laad afbeelding</button>
+                        <label class="field-label">Productafbeelding (WebP CDN)</label>
+                        <div class="image-manager-card" id="prodImageCard">
+                            <div class="image-thumb-box" id="prodThumbBox" title="Klik om afbeelding te kiezen of wijzigen" onclick="triggerImageUpload()">
+                                <img id="prodImagePreview" alt="Product Preview" />
+                                <div class="image-thumb-placeholder" id="prodImagePlaceholder">Geen foto</div>
+                            </div>
+                            <div class="image-manager-actions">
+                                <div class="image-status-line" id="prodImageStatus">Nog geen afbeelding</div>
+                                <button type="button" class="btn-upload-photo" id="btnUploadImage" onclick="triggerImageUpload()">
+                                    📷 Afbeelding uploaden
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1019,6 +1106,8 @@
             '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#6366F1'
         ];
         const VAT_RATES = [0, 6, 12, 21];
+        const WEBP_MAX_DIMENSION = 1200;
+        const WEBP_QUALITY = 0.85;
 
         let categories = [];
         let activeCategoryId = 0;
@@ -1027,8 +1116,8 @@
         let selectedProductIds = new Set();
 
         // Bulk Price Modal State
-        let bulkTarget = 'both'; // 'both' | 'pos' | 'web'
-        let bulkMode = 'percent'; // 'percent' | 'delta' | 'fixed'
+        let bulkTarget = 'both';
+        let bulkMode = 'percent';
 
         let catState = {
             id: 0,
@@ -1039,6 +1128,7 @@
 
         let prodState = {
             product_id: 0,
+            shop_id: 0,
             main_product_id: 0,
             prices_equal: true,
             is_visible: true,
@@ -1047,6 +1137,8 @@
             vat_table: 12,
             vat_delivery: 6,
             vat_takeaway: 6,
+            has_image: false,
+            is_uploading: false,
             colorHex: ''
         };
 
@@ -1059,6 +1151,37 @@
             if (window.chrome && window.chrome.webview) {
                 window.chrome.webview.postMessage(payload);
             }
+        }
+
+        // Structured JSON receiver from C# PostWebMessageAsJson (handles Base64 images cleanly)
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener('message', (event) => {
+                const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                if (!msg || !msg.type) return;
+
+                switch (msg.type) {
+                    case 'product_image_preview':
+                        if (msg.productId === prodState.product_id) {
+                            if (msg.exists && msg.dataUrl) {
+                                applyProductImagePreview(true, msg.dataUrl, `✓ Actief (${msg.remotePath})`);
+                            } else {
+                                applyProductImagePreview(false, '', 'Geen WebP gevonden op CDN');
+                            }
+                        }
+                        break;
+
+                    case 'convert_to_webp':
+                        convertImageDataUrlToWebp(msg.productId, msg.sourceDataUrl);
+                        break;
+
+                    case 'product_image_uploaded':
+                        prodState.is_uploading = false;
+                        if (msg.productId === prodState.product_id) {
+                            applyProductImagePreview(true, msg.dataUrl, `✓ Actief (${msg.remotePath})`);
+                        }
+                        break;
+                }
+            });
         }
 
         // =========================================================
@@ -1408,7 +1531,6 @@
 
         function renderBulkPreview() {
             const box = document.getElementById('bulkPreviewList');
-            const rawVal = document.getElementById('txtBulkValue').value.trim();
             const items = buildBulkUpdatesList();
             box.innerHTML = '';
 
@@ -1435,7 +1557,7 @@
                 row.innerHTML = `
                     <span>${item.name}</span>
                     <span>
-                        <span style="color: var(--text-muted);">${rawVal ? oldText : oldText}</span>
+                        <span style="color: var(--text-muted);">${oldText}</span>
                         <span class="preview-arrow"> ➔ ${newText}</span>
                     </span>
                 `;
@@ -1569,7 +1691,7 @@
         }
 
         // =========================================================
-        // PRODUCT MODAL LOGIC
+        // PRODUCT MODAL & WEBP IMAGE PREVIEW / CONVERSION
         // =========================================================
         function requestProductModal(prodId) {
             if (categories.length === 0) {
@@ -1586,6 +1708,7 @@
             window.openProductModalWithData({
                 ...src,
                 product_id: 0,
+                show_image: false,
                 name: `${src.name} (Kopie)`,
                 prices_equal: src.pos_value === src.web_value
             });
@@ -1595,6 +1718,7 @@
         window.openProductModalWithData = function(data) {
             prodState = {
                 product_id: data.product_id || 0,
+                shop_id: data.shop_id || 0,
                 main_product_id: data.main_product_id || activeCategoryId,
                 prices_equal: data.prices_equal !== undefined ? Boolean(data.prices_equal) : (data.pos_value === data.web_value),
                 is_visible: Boolean(data.is_visible),
@@ -1603,6 +1727,8 @@
                 vat_table: data.vat_percentage_table ?? 12,
                 vat_delivery: data.vat_percentage ?? 6,
                 vat_takeaway: data.vat_percentage_takeaway ?? 6,
+                has_image: Boolean(data.show_image),
+                is_uploading: false,
                 colorHex: data.colorHex || ''
             };
 
@@ -1624,11 +1750,7 @@
             document.getElementById('prodPosPrice').value = data.pos_value !== undefined ? parseFloat(data.pos_value).toFixed(2) : '';
             document.getElementById('prodWebPrice').value = data.web_value !== undefined ? parseFloat(data.web_value).toFixed(2) : '';
 
-            const btnImg = document.getElementById('btnUploadImage');
-            btnImg.disabled = prodState.product_id === 0;
-            btnImg.innerText = prodState.product_id === 0
-                ? '📷 Sla eerst op voor afbeelding'
-                : '📷 Laad afbeelding';
+            initProductImageCardUI();
 
             syncPricesEqualUI();
             syncProdFlagsUI();
@@ -1638,6 +1760,137 @@
             document.getElementById('productModal').style.display = 'flex';
             document.getElementById('prodName').focus();
         };
+
+        function initProductImageCardUI() {
+            const card = document.getElementById('prodImageCard');
+            const img = document.getElementById('prodImagePreview');
+            const ph = document.getElementById('prodImagePlaceholder');
+            const status = document.getElementById('prodImageStatus');
+            const btn = document.getElementById('btnUploadImage');
+
+            img.style.display = 'none';
+            img.removeAttribute('src');
+            ph.style.display = 'block';
+            card.classList.remove('has-image');
+            btn.classList.remove('modify-mode');
+
+            if (prodState.product_id === 0) {
+                ph.innerText = 'Sla eerst op';
+                status.className = 'image-status-line';
+                status.innerText = 'Beschikbaar na opslaan';
+                btn.disabled = true;
+                btn.innerText = '📷 Sla eerst op';
+                return;
+            }
+
+            btn.disabled = false;
+            if (prodState.has_image) {
+                ph.innerText = '⏳ Laden...';
+                status.className = 'image-status-line';
+                status.innerText = 'Huidige afbeelding ophalen...';
+                btn.classList.add('modify-mode');
+                btn.innerText = '✎ Afbeelding wijzigen';
+            } else {
+                ph.innerText = 'Geen foto';
+                status.className = 'image-status-line';
+                status.innerText = 'Nog geen afbeelding';
+                btn.innerText = '📷 Afbeelding uploaden';
+            }
+        }
+
+        function applyProductImagePreview(hasImage, dataUrl, statusText) {
+            prodState.has_image = hasImage;
+            const card = document.getElementById('prodImageCard');
+            const img = document.getElementById('prodImagePreview');
+            const ph = document.getElementById('prodImagePlaceholder');
+            const status = document.getElementById('prodImageStatus');
+            const btn = document.getElementById('btnUploadImage');
+
+            btn.disabled = false;
+
+            if (hasImage && dataUrl) {
+                img.src = dataUrl;
+                img.style.display = 'block';
+                ph.style.display = 'none';
+                card.classList.add('has-image');
+                status.className = 'image-status-line ready';
+                status.innerText = statusText || '✓ WebP afbeelding actief';
+                btn.className = 'btn-upload-photo modify-mode';
+                btn.innerText = '✎ Afbeelding wijzigen';
+            } else {
+                img.style.display = 'none';
+                img.removeAttribute('src');
+                ph.style.display = 'block';
+                ph.innerText = 'Geen foto';
+                card.classList.remove('has-image');
+                status.className = 'image-status-line';
+                status.innerText = statusText || 'Nog geen afbeelding';
+                btn.className = 'btn-upload-photo';
+                btn.innerText = '📷 Afbeelding uploaden';
+            }
+        }
+
+        function triggerImageUpload() {
+            if (prodState.product_id <= 0 || prodState.is_uploading) return;
+            sendHostMessage({ action: 'upload_product_image', productId: prodState.product_id });
+        }
+
+        window.setUploadState = function(isUploading, customLabel) {
+            prodState.is_uploading = isUploading;
+            const btn = document.getElementById('btnUploadImage');
+            const status = document.getElementById('prodImageStatus');
+            btn.disabled = isUploading;
+
+            if (isUploading) {
+                btn.innerText = `⏳ ${customLabel || 'Bezig met laden...'}`;
+                status.className = 'image-status-line';
+                status.innerText = customLabel || 'Bezig met verwerken...';
+            } else {
+                btn.className = prodState.has_image ? 'btn-upload-photo modify-mode' : 'btn-upload-photo';
+                btn.innerText = prodState.has_image ? '✎ Afbeelding wijzigen' : '📷 Afbeelding uploaden';
+            }
+        };
+
+        // Converts any browser-readable image (JPG/PNG/BMP/GIF/WEBP) to WebP via Chromium Canvas
+        function convertImageDataUrlToWebp(productId, sourceDataUrl) {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    let targetW = img.naturalWidth || img.width;
+                    let targetH = img.naturalHeight || img.height;
+
+                    if (targetW > WEBP_MAX_DIMENSION || targetH > WEBP_MAX_DIMENSION) {
+                        const scale = Math.min(WEBP_MAX_DIMENSION / targetW, WEBP_MAX_DIMENSION / targetH);
+                        targetW = Math.max(1, Math.round(targetW * scale));
+                        targetH = Math.max(1, Math.round(targetH * scale));
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, targetW, targetH);
+                    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                    const webpDataUrl = canvas.toDataURL('image/webp', WEBP_QUALITY);
+
+                    sendHostMessage({
+                        action: 'upload_webp_data',
+                        productId: productId,
+                        webpDataUrl: webpDataUrl
+                    });
+                } catch (err) {
+                    window.setUploadState(false);
+                    showToast('Conversie naar WebP mislukt.', true);
+                }
+            };
+            img.onerror = () => {
+                window.setUploadState(false);
+                showToast('Ongeldig of beschadigd afbeeldingsbestand.', true);
+            };
+            img.src = sourceDataUrl;
+        }
 
         function renderProdColorPalette() {
             renderColorPalette('prodColorPalette', prodState.colorHex, (hex) => {
@@ -1702,17 +1955,6 @@
                 el.appendChild(p);
             });
         }
-
-        function triggerImageUpload() {
-            if (prodState.product_id <= 0) return;
-            sendHostMessage({ action: 'upload_product_image', productId: prodState.product_id });
-        }
-
-        window.setUploadState = function(isUploading) {
-            const btn = document.getElementById('btnUploadImage');
-            btn.disabled = isUploading;
-            btn.innerText = isUploading ? '⏳ Bezig met laden...' : '📷 Laad afbeelding';
-        };
 
         function closeProductModal() {
             document.getElementById('productModal').style.display = 'none';
