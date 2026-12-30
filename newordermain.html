@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Northec Touch POS</title>
+    <link rel="preconnect" href="https://cdn.northec.be" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.northec.be">
     <style>
         :root {
             --bg-color: #111827; 
@@ -988,6 +990,9 @@
                         document.body.classList.toggle("with-product-images", showProductImages);
                         if (msg.categories) window.renderCategories(msg.categories);
                         if (msg.timeSlots) window.renderTimeSlots(msg.timeSlots);
+                        if (showProductImages && msg.preloadImageUrls && msg.preloadImageUrls.length > 0) {
+                            warmImageCacheInBackground(msg.preloadImageUrls);
+                        }
                         break;
                     case "render_products":
                         window.renderProducts(msg.products || []);
@@ -1142,6 +1147,27 @@
             if (card) card.classList.remove("has-thumb");
         };
 
+        // Preloads all remaining shop product thumbnails into WebView2 cache during idle time
+        function warmImageCacheInBackground(urls) {
+            let idx = 0;
+            const maxConcurrent = 4;
+
+            function loadNext() {
+                if (idx >= urls.length) return;
+                const url = urls[idx++];
+                const img = new Image();
+                img.decoding = "async";
+                img.onload = img.onerror = loadNext;
+                img.src = url;
+            }
+
+            setTimeout(() => {
+                for (let i = 0; i < maxConcurrent && i < urls.length; i++) {
+                    loadNext();
+                }
+            }, 350);
+        }
+
         window.renderProducts = function(products) {
             const container = document.getElementById("productsContainer");
             const fragment = document.createDocumentFragment();
@@ -1158,7 +1184,7 @@
                 if (useThumb) {
                     thumbHtml = `
                         <div class="product-thumb-wrap">
-                            <img src="${escapeHtml(prod.imageUrl)}" alt="" class="product-thumb" loading="lazy" decoding="async" onerror="window.onProductThumbError(this)" />
+                            <img src="${escapeHtml(prod.imageUrl)}" alt="" class="product-thumb" fetchpriority="high" decoding="async" onerror="window.onProductThumbError(this)" />
                         </div>
                     `;
                 }
