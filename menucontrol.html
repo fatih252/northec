@@ -1106,8 +1106,6 @@
             '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#6366F1'
         ];
         const VAT_RATES = [0, 6, 12, 21];
-        const WEBP_MAX_DIMENSION = 1200;
-        const WEBP_QUALITY = 0.85;
 
         let categories = [];
         let activeCategoryId = 0;
@@ -1153,33 +1151,17 @@
             }
         }
 
-        // Structured JSON receiver from C# PostWebMessageAsJson (handles Base64 images cleanly)
+        // Structured JSON receiver from C# PostWebMessageAsJson
         if (window.chrome && window.chrome.webview) {
             window.chrome.webview.addEventListener('message', (event) => {
                 const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
                 if (!msg || !msg.type) return;
 
-                switch (msg.type) {
-                    case 'product_image_preview':
-                        if (msg.productId === prodState.product_id) {
-                            if (msg.exists && msg.dataUrl) {
-                                applyProductImagePreview(true, msg.dataUrl, `✓ Actief (${msg.remotePath})`);
-                            } else {
-                                applyProductImagePreview(false, '', 'Geen WebP gevonden op CDN');
-                            }
-                        }
-                        break;
-
-                    case 'convert_to_webp':
-                        convertImageDataUrlToWebp(msg.productId, msg.sourceDataUrl);
-                        break;
-
-                    case 'product_image_uploaded':
-                        prodState.is_uploading = false;
-                        if (msg.productId === prodState.product_id) {
-                            applyProductImagePreview(true, msg.dataUrl, `✓ Actief (${msg.remotePath})`);
-                        }
-                        break;
+                if (msg.type === 'product_image_uploaded') {
+                    prodState.is_uploading = false;
+                    if (msg.productId === prodState.product_id) {
+                        showResolvedProductImage(msg.dataUrl, `✓ Actief (${msg.remotePath})`);
+                    }
                 }
             });
         }
@@ -1691,7 +1673,7 @@
         }
 
         // =========================================================
-        // PRODUCT MODAL & WEBP IMAGE PREVIEW / CONVERSION
+        // PRODUCT MODAL & PUBLIC CDN IMAGE PREVIEW
         // =========================================================
         function requestProductModal(prodId) {
             if (categories.length === 0) {
@@ -1709,6 +1691,8 @@
                 ...src,
                 product_id: 0,
                 show_image: false,
+                imageUrl: '',
+                remotePath: '',
                 name: `${src.name} (Kopie)`,
                 prices_equal: src.pos_value === src.web_value
             });
@@ -1750,7 +1734,7 @@
             document.getElementById('prodPosPrice').value = data.pos_value !== undefined ? parseFloat(data.pos_value).toFixed(2) : '';
             document.getElementById('prodWebPrice').value = data.web_value !== undefined ? parseFloat(data.web_value).toFixed(2) : '';
 
-            initProductImageCardUI();
+            initProductImageCardUI(data.imageUrl || '', data.remotePath || '');
 
             syncPricesEqualUI();
             syncProdFlagsUI();
@@ -1761,18 +1745,20 @@
             document.getElementById('prodName').focus();
         };
 
-        function initProductImageCardUI() {
+        function initProductImageCardUI(publicImageUrl, remotePath) {
             const card = document.getElementById('prodImageCard');
             const img = document.getElementById('prodImagePreview');
             const ph = document.getElementById('prodImagePlaceholder');
             const status = document.getElementById('prodImageStatus');
             const btn = document.getElementById('btnUploadImage');
 
+            img.onload = null;
+            img.onerror = null;
             img.style.display = 'none';
             img.removeAttribute('src');
             ph.style.display = 'block';
             card.classList.remove('has-image');
-            btn.classList.remove('modify-mode');
+            btn.className = 'btn-upload-photo';
 
             if (prodState.product_id === 0) {
                 ph.innerText = 'Sla eerst op';
@@ -1784,50 +1770,75 @@
             }
 
             btn.disabled = false;
-            if (prodState.has_image) {
+
+            if (prodState.has_image && publicImageUrl) {
                 ph.innerText = '⏳ Laden...';
                 status.className = 'image-status-line';
-                status.innerText = 'Huidige afbeelding ophalen...';
-                btn.classList.add('modify-mode');
+                status.innerText = 'Afbeelding laden...';
+                btn.className = 'btn-upload-photo modify-mode';
                 btn.innerText = '✎ Afbeelding wijzigen';
+
+                img.onload = () => {
+                    img.onload = null;
+                    img.onerror = null;
+                    showResolvedProductImage(publicImageUrl, remotePath ? `✓ Actief (${remotePath})` : '✓ WebP afbeelding actief');
+                };
+
+                img.onerror = () => {
+                    img.onload = null;
+                    img.onerror = null;
+                    showEmptyProductImage('Geen WebP gevonden op CDN');
+                };
+
+                img.src = publicImageUrl;
             } else {
-                ph.innerText = 'Geen foto';
-                status.className = 'image-status-line';
-                status.innerText = 'Nog geen afbeelding';
-                btn.innerText = '📷 Afbeelding uploaden';
+                showEmptyProductImage('Nog geen afbeelding');
             }
         }
 
-        function applyProductImagePreview(hasImage, dataUrl, statusText) {
-            prodState.has_image = hasImage;
+        function showResolvedProductImage(srcUrl, statusText) {
+            prodState.has_image = true;
             const card = document.getElementById('prodImageCard');
             const img = document.getElementById('prodImagePreview');
             const ph = document.getElementById('prodImagePlaceholder');
             const status = document.getElementById('prodImageStatus');
             const btn = document.getElementById('btnUploadImage');
 
-            btn.disabled = false;
+            img.onload = null;
+            img.onerror = null;
+            if (img.src !== srcUrl) img.src = srcUrl;
+            img.style.display = 'block';
+            ph.style.display = 'none';
 
-            if (hasImage && dataUrl) {
-                img.src = dataUrl;
-                img.style.display = 'block';
-                ph.style.display = 'none';
-                card.classList.add('has-image');
-                status.className = 'image-status-line ready';
-                status.innerText = statusText || '✓ WebP afbeelding actief';
-                btn.className = 'btn-upload-photo modify-mode';
-                btn.innerText = '✎ Afbeelding wijzigen';
-            } else {
-                img.style.display = 'none';
-                img.removeAttribute('src');
-                ph.style.display = 'block';
-                ph.innerText = 'Geen foto';
-                card.classList.remove('has-image');
-                status.className = 'image-status-line';
-                status.innerText = statusText || 'Nog geen afbeelding';
-                btn.className = 'btn-upload-photo';
-                btn.innerText = '📷 Afbeelding uploaden';
-            }
+            card.classList.add('has-image');
+            status.className = 'image-status-line ready';
+            status.innerText = statusText || '✓ WebP afbeelding actief';
+            btn.disabled = false;
+            btn.className = 'btn-upload-photo modify-mode';
+            btn.innerText = '✎ Afbeelding wijzigen';
+        }
+
+        function showEmptyProductImage(statusText) {
+            prodState.has_image = false;
+            const card = document.getElementById('prodImageCard');
+            const img = document.getElementById('prodImagePreview');
+            const ph = document.getElementById('prodImagePlaceholder');
+            const status = document.getElementById('prodImageStatus');
+            const btn = document.getElementById('btnUploadImage');
+
+            img.onload = null;
+            img.onerror = null;
+            img.style.display = 'none';
+            img.removeAttribute('src');
+            ph.style.display = 'block';
+            ph.innerText = 'Geen foto';
+
+            card.classList.remove('has-image');
+            status.className = 'image-status-line';
+            status.innerText = statusText || 'Nog geen afbeelding';
+            btn.disabled = false;
+            btn.className = 'btn-upload-photo';
+            btn.innerText = '📷 Afbeelding uploaden';
         }
 
         function triggerImageUpload() {
@@ -1850,47 +1861,6 @@
                 btn.innerText = prodState.has_image ? '✎ Afbeelding wijzigen' : '📷 Afbeelding uploaden';
             }
         };
-
-        // Converts any browser-readable image (JPG/PNG/BMP/GIF/WEBP) to WebP via Chromium Canvas
-        function convertImageDataUrlToWebp(productId, sourceDataUrl) {
-            const img = new Image();
-            img.onload = () => {
-                try {
-                    let targetW = img.naturalWidth || img.width;
-                    let targetH = img.naturalHeight || img.height;
-
-                    if (targetW > WEBP_MAX_DIMENSION || targetH > WEBP_MAX_DIMENSION) {
-                        const scale = Math.min(WEBP_MAX_DIMENSION / targetW, WEBP_MAX_DIMENSION / targetH);
-                        targetW = Math.max(1, Math.round(targetW * scale));
-                        targetH = Math.max(1, Math.round(targetH * scale));
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-
-                    const ctx = canvas.getContext('2d');
-                    ctx.clearRect(0, 0, targetW, targetH);
-                    ctx.drawImage(img, 0, 0, targetW, targetH);
-
-                    const webpDataUrl = canvas.toDataURL('image/webp', WEBP_QUALITY);
-
-                    sendHostMessage({
-                        action: 'upload_webp_data',
-                        productId: productId,
-                        webpDataUrl: webpDataUrl
-                    });
-                } catch (err) {
-                    window.setUploadState(false);
-                    showToast('Conversie naar WebP mislukt.', true);
-                }
-            };
-            img.onerror = () => {
-                window.setUploadState(false);
-                showToast('Ongeldig of beschadigd afbeeldingsbestand.', true);
-            };
-            img.src = sourceDataUrl;
-        }
 
         function renderProdColorPalette() {
             renderColorPalette('prodColorPalette', prodState.colorHex, (hex) => {
